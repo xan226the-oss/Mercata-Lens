@@ -10,6 +10,7 @@ import { OpportunityCard } from "../components/OpportunityCard";
 import { WeightEditor } from "../components/WeightEditor";
 import { PageHeader } from "../components/PageHeader";
 import { DataSourceBadge } from "../components/DataSourceBadge";
+import { EvidenceContextBar } from "../components/EvidenceContextBar";
 import { useResearch } from "../research/ResearchContext";
 import { aspectPainPoints } from "../domain/aspects";
 import {
@@ -162,7 +163,11 @@ export function OpportunitiesPage() {
   if (!dataset || !sourceKind || status !== "ready") {
     return (
       <section className="page opportunities-page" data-testid="economics-no-data">
-        <p>Evidence basis: negative aspects from the current topic/sentiment annotations; untagged content is not problem-free. Legacy phrase-rule corrections are separate.</p><PageHeader eyebrow="Evidence-linked comparison" title="Opportunity comparison" description="Opportunity hypotheses are available only while a validated research dataset is active." />
+        <EvidenceContextBar
+          chips={[{ id: "basis", label: "Evidence basis: negative aspects from current topic/sentiment annotations", caution: true }]}
+          method={["Legacy phrase-rule corrections are separate. Untagged content is not problem-free."]}
+        />
+        <PageHeader eyebrow="Evidence-linked comparison" title="Opportunity comparison" description="Opportunity hypotheses are available only while a validated research dataset is active." />
         <p>{status === "error" ? "The active research data could not be loaded. No Demo contribution is shown." : "No active research data is available yet. No Demo contribution is shown."}</p>
       </section>
     );
@@ -170,7 +175,18 @@ export function OpportunitiesPage() {
 
   return (
     <div className="page opportunities-page">
-      <p>Evidence basis: negative aspects only, counted once per review and group. Uncovered content is not problem-free.</p>
+      {/* 2026-11-23 week13: boundary statements moved from stacked bare paragraphs into the
+          shared EvidenceContextBar — chips + one collapsible method region. */}
+      <EvidenceContextBar
+        chips={[
+          { id: "basis", label: "Evidence basis: negative aspects only, counted once per review and group" },
+          { id: "coverage", label: "Untagged content is not problem-free" },
+        ]}
+        method={[
+          "Evidence basis: negative aspects from the current topic/sentiment annotations; untagged content is not problem-free. Legacy phrase-rule corrections are separate.",
+          "Review counts remain review counts; no market conclusion is generated.",
+        ]}
+      />
       <PageHeader
         eyebrow="Evidence-linked comparison"
         title="Opportunity comparison"

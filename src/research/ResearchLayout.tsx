@@ -141,10 +141,15 @@ export function ResearchLayout({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        {qualityReport && (
+        {/* 2026-11-23 week13: the global status line renders only when something needs
+            attention — either the current page is locked, or some upstream step is locked.
+            When every step is available the line disappears entirely; the constant
+            "All required steps are available" banner was noise in the header area. */}
+        {qualityReport && (lockReasonFor(location.pathname) ??
+          RESEARCH_STEPS.map((step) => lockReasonFor(step.path)).filter(Boolean)[0] ?? null) !== null && (
           <p className="lock-reason" data-testid="lock-reason">
-            {RESEARCH_STEPS.map((step) => lockReasonFor(step.path)).filter(Boolean)[0] ??
-              (language === "zh" ? "所有必需步骤均可用。" : "All required steps are available.")}
+            {lockReasonFor(location.pathname) ??
+              RESEARCH_STEPS.map((step) => lockReasonFor(step.path)).filter(Boolean)[0]}
           </p>
         )}
 

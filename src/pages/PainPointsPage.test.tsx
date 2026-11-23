@@ -88,6 +88,8 @@ describe("PainPointsPage workbench", () => {
     expect(screen.getAllByText("Ruleset 1.0.0").length).toBeGreaterThanOrEqual(7);
     expect(screen.getAllByRole("button", { name: /reviews/i })).toHaveLength(7);
     expect(screen.getByRole("button", { name: "Rule-matched" })).toHaveAttribute("aria-pressed", "true");
+    // 2026-11-23: boundary notes collapsed into EvidenceContextBar; expand then assert.
+    await userEvent.click(screen.getByRole("button", { name: /Method and evidence boundary/i }));
     expect(screen.getByText(/actual review records/i)).toBeVisible();
     expect(document.body.textContent).not.toMatch(/Top pain point|Most important|High demand|Low competition|Recommended|opportunity ranking/i);
   });

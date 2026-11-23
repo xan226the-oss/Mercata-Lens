@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { PageHeader } from "../components/PageHeader";
 import { DataSourceBadge } from "../components/DataSourceBadge";
+import { EvidenceContextBar } from "../components/EvidenceContextBar";
 import { DecisionStatus } from "../components/DecisionStatus";
 import { ValidationPlan } from "../components/ValidationPlan";
 import { buildDecisionReport, type DecisionConditions } from "../domain/decision";
@@ -85,7 +86,7 @@ export function DecisionPage(): ReactElement {
   }, [assumptions, economics, oppositionEvidenceIds, qualityReport, ranking, savedConditions, supportEvidenceIds, triggeredStopConditions]);
 
   if (!dataset || !sourceKind || status !== "ready" || !qualityReport || !report) {
-    return <section className="page decision-page" data-testid="decision-no-data"><p>Evidence basis: negative aspects from the current topic/sentiment annotations; untagged content is not problem-free. Legacy phrase-rule corrections are separate.</p><PageHeader eyebrow="Decision and validation" title="Decision & validation plan" description="The report requires an active validated dataset and upstream evidence modules." /><p>No active research data is available. Complete the evidence-gated steps before opening the report.</p></section>;
+    return <section className="page decision-page" data-testid="decision-no-data"><EvidenceContextBar chips={[{ id: "basis", label: "Evidence basis: negative aspects from current topic/sentiment annotations", caution: true }]} method={["Untagged content is not problem-free. Legacy phrase-rule corrections are separate."]} /><PageHeader eyebrow="Decision and validation" title="Decision & validation plan" description="The report requires an active validated dataset and upstream evidence modules." /><p>No active research data is available. Complete the evidence-gated steps before opening the report.</p></section>;
   }
 
   const updateConditions = (key: keyof DecisionConditions, value: string) => {
@@ -96,7 +97,16 @@ export function DecisionPage(): ReactElement {
 
   return (
     <section className="decision-page">
-      <p>Evidence basis: negative aspects only, counted once per review and group. Uncovered content is not problem-free.</p>
+      <EvidenceContextBar
+        chips={[
+          { id: "basis", label: "Evidence basis: negative aspects only, counted once per review and group" },
+          { id: "coverage", label: "Untagged content is not problem-free" },
+        ]}
+        method={[
+          "Evidence basis: negative aspects only, counted once per review and group. Uncovered content is not problem-free.",
+          "This page does not infer triggers from weighted comparisons or review text.",
+        ]}
+      />
       <PageHeader eyebrow="Decision and validation" title="Decision & validation plan" description="Compose upstream evidence into a bounded status and validation plan. This page does not infer triggers from weighted comparisons or review text." meta={<div className="decision-page__meta"><span>{dataset.category}</span><DataSourceBadge sourceKind={sourceKind} /><span>Aspect standard {ASPECT_REVISION}</span></div>} />
       <DecisionStatus report={report} sampleCaliber={dataset ? { productCount: dataset.products.length, reviewCount: dataset.reviews.length, observedAt: dataset.products.map((product) => product.observedAt).sort()[dataset.products.length - 1] ?? dataset.importedAt } : null} />
       <section className="decision-conditions" aria-labelledby="decision-conditions-title">

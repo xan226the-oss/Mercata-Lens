@@ -3,6 +3,7 @@ import {useLanguage} from "../app/LanguageContext";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DataSourceBadge } from "../components/DataSourceBadge";
 import { PageHeader } from "../components/PageHeader";
+import { EvidenceContextBar } from "../components/EvidenceContextBar";
 import { PainPointSummaryList } from "../components/PainPointSummaryList";
 import { ReviewCorrectionPanel } from "../components/ReviewCorrectionPanel";
 import { ReviewQueue, filterReviewQueueRows, type ReviewQueueRow, type ReviewQueueStatus } from "../components/ReviewQueue";
@@ -157,16 +158,19 @@ function LegacyPainPointsPage() {
         description="Deterministic review signals for the active US cat water fountain sample."
         meta={<div className="pain-point-page__meta"><span>{dataset.category}</span><span>{dataset.reviews.length} review records</span><span>Ruleset {PAIN_POINT_RULESET_VERSION}</span><DataSourceBadge sourceKind={sourceKind} /></div>}
       />
-      <section className="pain-point-boundary" aria-labelledby="pain-point-boundary-title">
-        <h2 id="pain-point-boundary-title">Method and evidence boundary</h2>
-        <ul>
-          <li>Matching uses explicit English phrases with case, punctuation, and whitespace normalization only.</li>
-          <li>One review can carry more than one label, so summary rows are not additive.</li>
-          <li>The denominator is actual review records in the active dataset, not product reviewCount.</li>
-          <li>{sourceKind === "demo" ? "Demo reviews are synthetic fixtures." : "User-uploaded reviews retain their own sourcing limitations."}</li>
-          <li>Signals do not establish sales, demand, wider-market prevalence, severity, or a business opportunity.</li>
-        </ul>
-      </section>
+      <EvidenceContextBar
+        chips={[
+          { id: "ruleset", label: `Ruleset ${PAIN_POINT_RULESET_VERSION}` },
+          { id: "basis", label: sourceKind === "demo" ? "Demo reviews are synthetic fixtures" : "Uploaded reviews retain their own sourcing limitations", caution: true },
+        ]}
+        method={[
+          "Matching uses explicit English phrases with case, punctuation, and whitespace normalization only.",
+          "One review can carry more than one label, so summary rows are not additive.",
+          "The denominator is actual review records in the active dataset, not product reviewCount.",
+          sourceKind === "demo" ? "Demo reviews are synthetic fixtures." : "User-uploaded reviews retain their own sourcing limitations.",
+          "Signals do not establish sales, demand, wider-market prevalence, severity, or a business opportunity.",
+        ]}
+      />
       <div className="pain-point-workbench">
         <PainPointSummaryList summaries={summaries} activeLabel={labelFilter} disabled={draftDirty} onActivate={activateSummary} onClear={clearLabel} />
         <ReviewQueue rows={rows} status={statusFilter} activeLabel={labelFilter} selectedReviewId={selectedReviewId} disabled={draftDirty} onStatusChange={changeStatus} onSelect={setSelectedReviewId} onShowAll={showAll} />

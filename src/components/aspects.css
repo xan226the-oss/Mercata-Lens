@@ -18,3 +18,24 @@
 .aspect-hits ul {margin:8px 0 0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:6px}
 .aspect-hits mark {background:#ffe9a8;color:#3d2f00;padding:2px 6px;border-radius:4px;font-weight:600}
 .aspect-hits--empty {color:var(--color-muted,#687586)}
+
+/* 2026-11-23 week13: narrative layer — ranked sentiment table with structure bars.
+   Goal: the dominant pain point emerges visually instead of hiding in a number grid. */
+.aspect-insight {margin:18px 0 4px;padding:14px 18px;border:1px solid #d9c9a8;background:#faf4e4;border-radius:8px}
+.aspect-insight__kicker {display:block;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#8a6a2a;margin-bottom:4px}
+.aspect-insight p {margin:0;max-width:90ch}
+.aspect-insight strong {font-size:16px;color:#5d4514}
+.aspect-workbench tr.aspect-row--top th button {font-weight:600;color:#24313e}
+.aspect-mix {min-width:170px}
+.aspect-mix__bar {display:flex;width:140px;height:10px;border-radius:5px;overflow:hidden;background:#eef1f0;margin-bottom:4px}
+.aspect-mix__pos {background:#2e7462}
+.aspect-mix__neg {background:#a4473d}
+.aspect-mix__neu {background:#c3ccc9}
+.aspect-mix__label {font-size:12px;color:var(--color-muted,#687586)}
+.aspect-neg--high {font-weight:600;color:var(--color-danger,#a4473d)}
+
+/* 2026-11-23 week13: mode switch bar replaces the bare engineering-labeled toggle. */
+.page-mode-bar {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;padding:10px 14px;background:var(--color-surface-subtle,#f8fafb);border:1px solid var(--color-border,#d8e0e6);border-radius:8px}
+.page-mode-bar__view {font-size:13px;color:var(--color-muted,#687586)}
+.page-mode-bar__switch {padding:7px 14px;border:1px solid var(--color-primary,#376d9e);border-radius:6px;background:var(--color-primary-soft,#eaf1f7);color:var(--color-primary,#376d9e);font-weight:600;cursor:pointer}
+.page-mode-bar__switch:hover {background:#dce9f3}

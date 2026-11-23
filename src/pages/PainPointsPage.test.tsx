@@ -59,7 +59,7 @@ async function renderPage() {
       <ImportHarness />
     </ResearchProvider>,
   );
-  await userEvent.click(await screen.findByRole("button", {name:"Legacy rule workbench"}));
+  await userEvent.click(await screen.findByRole("button", {name:"Switch to rule workbench"}));
   return view;
 }
 
@@ -71,7 +71,7 @@ async function renderDirectPage() {
       </MemoryRouter>
     </ResearchProvider>,
   );
-  await userEvent.click(await screen.findByRole("button", {name:"Legacy rule workbench"}));
+  await userEvent.click(await screen.findByRole("button", {name:"Switch to rule workbench"}));
   return view;
 }
 

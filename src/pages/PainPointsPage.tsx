@@ -178,5 +178,9 @@ function LegacyPainPointsPage() {
 
 export function PainPointsPage(){
  const [legacy,setLegacy]=useState(false);const {language}=useLanguage();
- return <section className="page"><button type="button" onClick={()=>setLegacy(v=>!v)}>{legacy?(language==="zh"?"返回主题情感":"Use aspect sentiment"):(language==="zh"?"旧版规则工作台":"Legacy rule workbench")}</button>{legacy?<><p>Legacy phrase rules only. These corrections do not change the new aspect statistics.</p><LegacyPainPointsPage/></>:<AspectWorkbench/>}</section>;
+ // 2026-11-23 week13: the mode switch previously rendered as a bare unstyled <button> whose
+ // engineering label ("Legacy rule workbench") leaked into the seller-facing UI. Now a titled
+ // toolbar: the view name leads, the switch states the destination, not the current mode.
+ const switchLabel=legacy?(language==="zh"?"返回主题情感视图":"Back to aspect sentiment"):(language==="zh"?"切换到规则工作台":"Switch to rule workbench");
+ return <section className="page"><div className="page-mode-bar"><span className="page-mode-bar__view">{legacy?(language==="zh"?"规则工作台（旧版短语规则，修正不影响主题统计）":"Rule workbench (legacy phrase rules; corrections do not affect aspect stats)"):(language==="zh"?"主题情感":"Aspect sentiment")}</span><button type="button" className="page-mode-bar__switch" onClick={()=>setLegacy(v=>!v)}>{switchLabel}</button></div>{legacy?<LegacyPainPointsPage/>:<AspectWorkbench/>}</section>;
 }

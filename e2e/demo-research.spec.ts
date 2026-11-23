@@ -44,7 +44,7 @@ async function runDemoFlow(page: Page, width: number) {
   const statusResponse=page.waitForResponse(r=>r.url().endsWith("/api/agent/status"));
   await page.getByRole("link", { name: /Customer pain points/i }).click();
   await (await statusResponse).finished();
-  await page.getByRole("button", {name:"Legacy rule workbench"}).click();
+  await page.getByRole("button", {name:"Switch to rule workbench"}).click();
   await expect(page.getByRole("heading", { name: /Customer pain-point evidence/i })).toBeVisible();
 
   await page.getByRole("button", { name: "All" }).click();

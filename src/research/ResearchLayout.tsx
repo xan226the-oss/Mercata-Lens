@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { RESEARCH_STEPS } from "../app/routes";
+import { StateIndicator } from "../components/StateIndicator";
 import { useResearch } from "./ResearchContext";
 import { copyFor, useLanguage, type Language } from "../app/LanguageContext";
 import type { ModuleAvailability } from "../domain/types";
@@ -140,6 +141,11 @@ export function ResearchLayout({ children }: { children: React.ReactNode }) {
             </span>
           </div>
         </header>
+
+        {/* 2026-12-04: six-stage state awareness. Reads session state and names the
+            next step; it never navigates on its own. Autonomous orchestration is
+            still out of scope — see docs/graduation/2026-12-04-状态提示器实现记录.md. */}
+        <StateIndicator />
 
         {/* 2026-11-23 week13: the global status line renders only when something needs
             attention — either the current page is locked, or some upstream step is locked.

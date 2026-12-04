@@ -1,0 +1,152 @@
+/* 2026-12-04 six-stage indicator strip.
+   Slim by design: one line of six markers plus a single reason line. It must not
+   compete with the page conclusion card, so it uses muted surfaces and only
+   tints the current stage and the blocked state. */
+
+.stage-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  padding: 8px 36px;
+  background: var(--color-surface-subtle);
+  border-bottom: 1px solid var(--color-border);
+  font-size: 13px;
+}
+
+.stage-bar__steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stage-bar__step {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 4px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-muted);
+}
+
+.stage-bar__num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #e4eaef;
+  color: #4c5b6b;
+  font-size: 11px;
+}
+
+.stage-bar__step--done {
+  border-color: #c3d8cf;
+  background: #f1f7f4;
+  color: var(--color-ink);
+}
+
+.stage-bar__step--done .stage-bar__num {
+  background: var(--color-success);
+  color: #fff;
+}
+
+.stage-bar__step--active {
+  border-color: var(--color-primary);
+  color: var(--color-ink);
+}
+
+.stage-bar__step--active .stage-bar__num {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.stage-bar__step--blocked {
+  border-color: #e0c9a8;
+  background: #fdf6ea;
+  color: #6b4e1c;
+}
+
+.stage-bar__step--blocked .stage-bar__num {
+  background: var(--color-warning);
+  color: #fff;
+}
+
+.stage-bar__step--current {
+  font-weight: 600;
+}
+
+.stage-bar__now {
+  display: flex;
+  flex: 1 1 420px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.stage-bar__chip {
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.stage-bar__chip--done {
+  background: #e8f2ee;
+  color: var(--color-success);
+}
+
+.stage-bar__chip--active {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.stage-bar__chip--blocked {
+  background: #fbf0dc;
+  color: var(--color-warning);
+}
+
+.stage-bar__detail {
+  flex: 1 1 260px;
+  min-width: 0;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+.stage-bar__next {
+  padding: 4px 10px;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.stage-bar__next:hover {
+  background: #dce9f3;
+}
+
+.stage-bar__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .stage-bar {
+    padding: 8px 16px;
+  }
+}

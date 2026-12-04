@@ -33,6 +33,8 @@ Decision & validation   /decision
 
 All six routes are wired in the Light Slate shell. The research home page presents the active evidence source, descriptive record counts, evidence readiness, and the next available research step. The Data quality page separates the latest import attempt from the active valid dataset. Dependent analysis routes remain evidence-gated and do not claim that analysis is complete.
 
+A deterministic stage indicator (`src/domain/researchStage.ts` + `src/components/StateIndicator.tsx`) derives the S1–S6 task stages from current session state and shows the current stage, the single blocking reason and the page that resolves it. It never navigates on its own and never calls a model, so **autonomous six-state orchestration remains unimplemented** — the next step is a suggestion the user chooses to take.
+
 ## Visual workflow
 
 Mercata Lens uses a local Light Slate research workspace. Home shows the active evidence source, descriptive record counts, observed price range, provided-brand-label count, evidence readiness, and a compact price distribution when Category evidence is available. Data quality keeps the latest import attempt separate from the active valid dataset, so a rejected upload cannot appear to replace current research.

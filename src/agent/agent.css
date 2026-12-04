@@ -17,3 +17,17 @@
 .agent-send{display:flex;justify-content:space-between;align-items:center;gap:8px}.agent-pane blockquote{margin:15px 0;padding:16px;border-left:4px solid #376d9e;background:#f4f6f8;white-space:pre-wrap}.agent-source,.agent-limit,.agent-stage-note{font-size:13px;color:#536173}.agent-correction{border:1px solid var(--color-border);padding:14px;margin:20px 0;min-width:0}.agent-correction label{display:block;margin:7px 0}.agent-correction input{margin-right:8px}.agent-correction button{margin:4px}.agent-tabs{display:none}.agent-workspace [role=alert]{padding:14px;border:1px solid var(--color-danger);border-radius:6px;margin-top:12px}
 @media(max-width:1024px){.agent-columns{display:block}.agent-tabs{display:flex;gap:8px;margin-top:15px}.agent-tabs [aria-selected=true]{background:#376d9e;color:white}.agent-pane:not(.agent-pane-active){display:none}.agent-pane{padding:16px}.agent-messages{max-height:430px}.agent-status button{margin:8px 0 0;display:block}}
 @media(prefers-reduced-motion:reduce){.agent-workspace *{scroll-behavior:auto}}
+
+/* 2026-12-04 visual upgrade (v1.1): dialogue reads as a conversation, the evidence
+   pane as a document. Layout, copy and test ids are unchanged. */
+.agent-pane{border-color:var(--color-border-hairline);border-radius:8px;box-shadow:0 1px 2px rgb(36 49 62 / 4%)}
+.agent-boundary,.agent-status,.agent-rules{border-color:var(--color-border-hairline)}
+.agent-messages{display:flex;flex-direction:column;gap:12px}
+.agent-message{margin:0;padding:14px 16px;border-color:var(--color-border-hairline);border-radius:10px}
+.agent-message strong{display:block;margin-bottom:6px;color:var(--color-muted);font-size:11px;letter-spacing:0.08em;text-transform:uppercase}
+/* User turns sit right, model turns left, so the thread direction is visible. */
+.agent-message-user{background:var(--color-surface-subtle);margin-left:32px}
+.agent-message-assistant{background:var(--color-primary-soft);border-color:#c9dbe9;margin-right:32px}
+.agent-message button{border-radius:999px;padding:5px 12px;font-size:12px}
+.agent-pane blockquote{border-left-color:var(--color-primary);background:var(--color-surface-subtle);border-radius:0 8px 8px 0}
+.agent-limit{padding-top:12px;border-top:1px solid var(--color-border-hairline)}

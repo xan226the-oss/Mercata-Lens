@@ -39,3 +39,12 @@
 .page-mode-bar__view {font-size:13px;color:var(--color-muted,#687586)}
 .page-mode-bar__switch {padding:7px 14px;border:1px solid var(--color-primary,#376d9e);border-radius:6px;background:var(--color-primary-soft,#eaf1f7);color:var(--color-primary,#376d9e);font-weight:600;cursor:pointer}
 .page-mode-bar__switch:hover {background:#dce9f3}
+
+/* 2026-12-04 visual upgrade (v1.1): align the aspect table with the other tables —
+   micro-label header, hairline rows, hover affordance. Column set and values unchanged. */
+.aspect-workbench th { padding: 10px 12px; background: var(--color-surface-sunken, #eef2f5); color: var(--color-muted, #687586); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; border-bottom: 1px solid var(--color-border-strong, #c5d0da); }
+.aspect-workbench th small { text-transform: none; letter-spacing: 0; font-size: 11px; }
+.aspect-workbench td { padding: 12px; border-bottom: 1px solid var(--color-border-hairline, #e7edf2); }
+.aspect-workbench tbody tr:hover { background: var(--color-surface-subtle, #f8fafb); }
+.aspect-workbench tr.aspect-row--top td { background: #fdfaf3; }
+.aspect-workbench tr.aspect-row--top:hover td { background: #fbf5e7; }

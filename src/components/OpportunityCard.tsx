@@ -30,7 +30,17 @@ export function OpportunityCard({ opportunity, score, sourceKind, onEvidenceClic
           <p className="opportunity-card__eyebrow">Hypothesis</p>
           <h2>{opportunity.name}</h2>
         </div>
-        {score.status === "complete" ? <strong className="opportunity-card__score">Weighted total: {score.total}</strong> : <strong className="opportunity-card__incomplete">Incomplete — current-session user input required</strong>}
+        {score.status === "complete" ? (
+          /* 2026-12-04 visual upgrade: score bar gives the weighted total a visual
+             weight next to the other two hypotheses. Decorative — the exact figure
+             stays in the text above it. */
+          <div className="opportunity-card__score-block">
+            <strong className="opportunity-card__score">Weighted total: {score.total}</strong>
+            <span className="opportunity-card__score-bar" aria-hidden="true">
+              <span style={{ width: `${Math.min(100, Math.max(0, score.total))}%` }} />
+            </span>
+          </div>
+        ) : <strong className="opportunity-card__incomplete">Incomplete — current-session user input required</strong>}
       </header>
       <p className="opportunity-card__source">{sourceKind === "demo" ? "Curated Demo assumption inputs; not a market conclusion." : "User upload evidence does not inherit Demo scores."}</p>
       <dl className="opportunity-card__context">

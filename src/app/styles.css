@@ -17,6 +17,28 @@
   --radius-sm: 4px;
   --radius-md: 8px;
   --shadow-subtle: 0 8px 24px rgb(36 49 62 / 8%);
+
+  /* 2026-12-04 visual upgrade (v1.1): surface tiers, elevation, spacing and
+     data-viz tokens. Additive — every v1.0 token above keeps its meaning. */
+  --color-surface-sunken: #eef2f5;
+  --color-border-hairline: #e7edf2;
+  --color-border-strong: #c5d0da;
+  --color-primary-strong: #245578;
+  --shadow-card: 0 1px 2px rgb(36 49 62 / 5%), 0 10px 28px rgb(36 49 62 / 6%);
+  --shadow-raised: 0 2px 6px rgb(36 49 62 / 8%), 0 18px 40px rgb(36 49 62 / 10%);
+  --radius-lg: 12px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --viz-track: #e8edf2;
+  --viz-1: #376d9e;
+  --viz-2: #2e7462;
+  --viz-3: #9a6b1f;
+  --viz-4: #a4473d;
+  --viz-5: #687586;
 }
 
 * {
@@ -1899,3 +1921,689 @@ input {
 .evidence-ctx__toggle:hover { color: var(--color-ink); }
 .evidence-ctx__method { margin: 10px 0 0; padding: 12px 16px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface-subtle); color: var(--color-muted); font-size: 13px; line-height: 1.6; }
 .evidence-ctx__method li + li { margin-top: 4px; }
+
+/* ==========================================================================
+   2026-12-04 visual upgrade (design spec v1.1)
+
+   Scope: visual hierarchy, rhythm and data visualisation only. Class names,
+   copy, test ids and information architecture are unchanged, so every
+   usability fix and test contract from v1.0 still holds.
+
+   Three ideas drive this layer:
+   1. Elevation — one page card, quieter inner cards, hairline dividers.
+   2. Rhythm — kickers and labels become a consistent uppercase micro-scale;
+      numbers use the display serif and tabular figures.
+   3. Evidence you can see — status is carried by tinted surfaces and simple
+      bars instead of plain text, using the --viz-* tokens.
+   ========================================================================== */
+
+/* --- Base ---------------------------------------------------------------- */
+body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.page,
+.metric-item__value,
+.metric-card__value,
+.opportunity-card__score,
+.weight-editor__total,
+table {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Neutral control base. Component-level rules (import, agent, aspect
+   workbench, mode bar) stay more specific and keep their own look. */
+button {
+  padding: 6px 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  background: var(--color-surface-subtle);
+  color: var(--color-primary-strong);
+}
+
+button:disabled {
+  border-color: var(--color-border);
+  background: var(--color-surface-subtle);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="search"],
+select,
+textarea {
+  padding: 7px 10px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 14px;
+}
+
+input[type="text"]:focus-visible,
+input[type="number"]:focus-visible,
+input[type="search"]:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  border-color: var(--color-primary);
+}
+
+/* --- Page shell ---------------------------------------------------------- */
+.page {
+  padding: 32px 36px 36px;
+  border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.page-header {
+  gap: 32px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--color-border-hairline);
+}
+
+.page-header h1 {
+  margin-bottom: 12px;
+  font-size: clamp(28px, 3.4vw, 40px);
+}
+
+.page-header p {
+  max-width: 72ch;
+}
+
+/* Meta becomes a chip row: the previous run-on line read as one sentence. */
+.page-header__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 12px;
+}
+
+.page-header__meta > span,
+.decision-page__meta > span {
+  padding: 3px 10px;
+  border: 1px solid var(--color-border-hairline);
+  border-radius: 999px;
+  background: var(--color-surface-subtle);
+  color: var(--color-muted);
+}
+
+.section-kicker {
+  margin-bottom: 10px;
+  color: var(--color-primary-strong);
+  letter-spacing: 0.12em;
+}
+
+/* Kickers inside genuinely cautionary surfaces stay amber. */
+.locked-page .section-kicker,
+.decision-cautions .section-kicker {
+  color: var(--color-warning);
+}
+
+/* --- Sidebar ------------------------------------------------------------- */
+.app-sidebar {
+  gap: 22px;
+  padding: 26px 14px 20px;
+  border-right: 1px solid var(--color-border-hairline);
+}
+
+.sidebar-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.research-nav__group {
+  margin: 0;
+  padding: 0 10px;
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.sidebar-progress {
+  padding: 12px 12px 10px;
+  border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-subtle);
+}
+
+.sidebar-progress__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.sidebar-progress__label {
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sidebar-progress__count {
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sidebar-progress__bar {
+  display: flex;
+  gap: 3px;
+}
+
+.sidebar-progress__seg {
+  flex: 1 1 0;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--viz-track);
+}
+
+.sidebar-progress__seg--done {
+  background: var(--viz-2);
+}
+
+.sidebar-progress__seg--active {
+  background: var(--viz-1);
+}
+
+.sidebar-progress__seg--blocked {
+  background: var(--viz-3);
+}
+
+.research-nav__item {
+  border-radius: var(--radius-md);
+}
+
+.research-nav__item--active {
+  border-color: #c9dbe9;
+  box-shadow: inset 3px 0 0 var(--color-primary);
+}
+
+.research-nav__index {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-muted);
+}
+
+.research-nav__item--active .research-nav__index {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+}
+
+/* --- Metric cards -------------------------------------------------------- */
+.metric-strip {
+  gap: 14px;
+  margin-top: 28px;
+}
+
+.metric-item {
+  position: relative;
+  min-height: 136px;
+  padding: 20px 18px 16px;
+  overflow: hidden;
+  border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: 0 1px 2px rgb(36 49 62 / 4%);
+}
+
+/* The first metric carries the accent rule; the rest stay quiet. */
+.metric-item::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--color-primary);
+}
+
+.metric-item:nth-child(n + 2)::before {
+  background: var(--color-border-strong);
+}
+
+.metric-item__label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.metric-item__value {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* The price range is a long string; keep it on one line where space allows. */
+.metric-item:nth-child(3) .metric-item__value {
+  font-size: clamp(17px, 1.8vw, 22px);
+  letter-spacing: -0.01em;
+}
+
+@media (min-width: 901px) {
+  .metric-item:nth-child(3) .metric-item__value {
+    white-space: nowrap;
+  }
+}
+
+.metric-item__note {
+  font-size: 12px;
+}
+
+/* --- Evidence readiness -------------------------------------------------- */
+.evidence-status,
+.analysis-next-step,
+.decision-cautions,
+.import-panel,
+.quality-summary,
+.quality-modules,
+.quality-issues {
+  border-color: var(--color-border-hairline);
+  border-radius: var(--radius-md);
+}
+
+.evidence-status {
+  box-shadow: 0 1px 2px rgb(36 49 62 / 4%);
+}
+
+.evidence-status__summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0 4px;
+}
+
+.evidence-status__counts {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.evidence-status__counts strong {
+  color: var(--color-ink);
+  font-size: 15px;
+}
+
+.evidence-status__bar {
+  display: flex;
+  gap: 3px;
+  height: 8px;
+}
+
+.evidence-status__seg {
+  border-radius: 4px;
+  background: var(--viz-track);
+}
+
+.evidence-status__seg--passed {
+  background: var(--viz-2);
+}
+
+.evidence-status__seg--warning {
+  background: var(--viz-3);
+}
+
+.evidence-status__seg--blocked {
+  background: var(--viz-4);
+}
+
+.evidence-gates {
+  gap: 10px;
+}
+
+.evidence-gate {
+  padding: 12px 14px;
+  border-color: var(--color-border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.evidence-gate--passed {
+  border-color: #cfe4dc;
+  background: #f6fbf9;
+}
+
+.evidence-gate--warning {
+  border-color: #ecd9ae;
+  background: #fffaf0;
+  /* Darker amber than --color-warning: 5.81:1 on this tint, clearing AA for the
+     10px state label (the shared token measures 4.49:1 here). */
+  color: #855a17;
+}
+
+.evidence-gate--blocked {
+  border-color: #e9cbc6;
+  background: #fdf5f4;
+}
+
+.evidence-gate__icon {
+  width: 22px;
+  height: 22px;
+  border: 1px solid currentColor;
+  font-size: 12px;
+}
+
+.evidence-gate__state {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 70%);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+/* --- Distributions and progress ------------------------------------------ */
+progress {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: var(--viz-track);
+}
+
+progress::-webkit-progress-bar {
+  border-radius: 999px;
+  background: var(--viz-track);
+}
+
+progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--viz-1);
+}
+
+progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--viz-1);
+}
+
+.sample-distribution__row {
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.sample-distribution__row + .sample-distribution__row {
+  margin-top: 8px;
+}
+
+.sample-distribution__row-header strong {
+  font-size: 14px;
+}
+
+.sample-distribution__row-footer {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+/* --- Tables -------------------------------------------------------------- */
+.issue-table th,
+.review-queue__table th {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--color-border-strong);
+  background: var(--color-surface-sunken);
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.issue-table td,
+.review-queue__table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--color-border-hairline);
+}
+
+.issue-table tbody tr:hover,
+.review-queue__table tbody tr:hover {
+  background: var(--color-surface-subtle);
+}
+
+/* --- Weights and opportunity scores -------------------------------------- */
+.weight-editor {
+  border-color: var(--color-border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-subtle);
+}
+
+.weight-editor__distribution {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  margin: 4px 0 16px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--color-surface);
+}
+
+.weight-editor__seg {
+  min-width: 2px;
+  border-radius: 999px;
+}
+
+.weight-editor__seg--demand { background: var(--viz-1); }
+.weight-editor__seg--supply_gap { background: var(--viz-2); }
+.weight-editor__seg--economics { background: var(--viz-3); }
+.weight-editor__seg--differentiation { background: var(--viz-5); }
+.weight-editor__seg--risk { background: var(--viz-4); }
+
+.weight-field span {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.weight-field input {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.weight-editor__total {
+  padding: 8px 12px;
+  border: 1px solid #cfe4dc;
+  border-radius: var(--radius-sm);
+  background: #f6fbf9;
+  color: var(--color-success);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.weight-editor__total--invalid {
+  border-color: #ecd9ae;
+  background: #fffaf0;
+  color: #855a17;
+}
+
+.opportunity-card {
+  border-color: var(--color-border-hairline);
+  border-radius: var(--radius-md);
+  box-shadow: 0 1px 2px rgb(36 49 62 / 4%);
+}
+
+.opportunity-card__score-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 180px;
+}
+
+.opportunity-card__score {
+  font-family: var(--font-display);
+  font-size: 18px;
+}
+
+.opportunity-card__score-bar {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--viz-track);
+}
+
+.opportunity-card__score-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--viz-1);
+}
+
+.opportunity-card__dimensions > li {
+  padding: 12px 14px;
+  border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-subtle);
+}
+
+.opportunity-card__dimensions > li + li {
+  margin-top: 10px;
+}
+
+/* --- Decision status ----------------------------------------------------- */
+.decision-status {
+  padding: 24px 26px;
+  border-color: var(--color-border-hairline);
+  border-left: 5px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.decision-status--insufficient {
+  border-left-color: var(--color-warning);
+  background: #fffaf0;
+}
+
+.decision-status--pause {
+  border-left-color: var(--color-danger);
+  background: #fdf5f4;
+}
+
+.decision-status h2 {
+  font-size: 26px;
+}
+
+.decision-status__boundary {
+  border-color: #ecd9ae;
+  background: #fff7e6;
+  border-radius: var(--radius-md);
+}
+
+.decision-status__caliber {
+  border-color: var(--color-border-hairline);
+  border-radius: var(--radius-md);
+}
+
+/* --- Status banners and locked state ------------------------------------- */
+.status-banner {
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+}
+
+.locked-page {
+  padding: 36px;
+  border-color: var(--color-border-hairline);
+  border-left: 5px solid var(--color-warning);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+/* --- Stage indicator (2026-12-04) ---------------------------------------- */
+.stage-bar {
+  border-bottom-color: var(--color-border-hairline);
+}
+
+.stage-bar__step--current {
+  box-shadow: 0 0 0 2px rgb(55 109 158 / 12%);
+}
+
+@media (max-width: 900px) {
+  .page {
+    padding: 22px 18px 24px;
+  }
+
+  .metric-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  .research-nav__item {
+    transition: none;
+  }
+}
+
+/* --- Category metric cards (MetricCard component) ------------------------- */
+.metric-card {
+  position: relative;
+  padding: 20px 18px 16px;
+  overflow: hidden;
+  border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: 0 1px 2px rgb(36 49 62 / 4%);
+}
+
+.metric-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--color-border-strong);
+}
+
+.metric-card:first-child::before {
+  background: var(--color-primary);
+}
+
+.metric-card__label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.metric-card__value {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* Third card carries the price range string. */
+.metric-card:nth-child(3) .metric-card__value {
+  font-size: clamp(17px, 1.8vw, 22px);
+  letter-spacing: -0.01em;
+}
+
+@media (min-width: 901px) {
+  .metric-card:nth-child(3) .metric-card__value {
+    white-space: nowrap;
+  }
+}
+
+.metric-card__evidence,
+.metric-card__calculation {
+  font-size: 12px;
+}

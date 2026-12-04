@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { RESEARCH_STEPS } from "../app/routes";
+import { SidebarProgress } from "../components/SidebarProgress";
 import { StateIndicator } from "../components/StateIndicator";
 import { useResearch } from "./ResearchContext";
 import { copyFor, useLanguage, type Language } from "../app/LanguageContext";
@@ -85,42 +86,52 @@ export function ResearchLayout({ children }: { children: React.ReactNode }) {
           <span className="app-brand__cn">商机镜</span>
         </div>
 
-        <nav className="research-nav" aria-label="Research steps">
-          {RESEARCH_STEPS.map((step, index) => {
-            const reason = lockReasonFor(step.path);
-            const locked = reason !== null;
-            return locked ? (
-              <span
-                key={step.path}
-                className="research-nav__item research-nav__item--locked"
-                data-testid={`step-locked-${step.path}`}
-                aria-disabled="true"
-              >
-                <span className="research-nav__index" aria-hidden="true">{index + 1}</span>
-                <span className="research-nav__label">{copy.nav[index]}</span>
-                <span className="research-nav__state">{language === "zh" ? "已锁定" : "Locked"}</span>
-              </span>
-            ) : (
-              <NavLink
-                key={step.path}
-                to={step.path}
-                aria-label={copy.nav[index]}
-                end={step.path === "/"}
-                className={({ isActive }) =>
-                  `research-nav__item${isActive ? " research-nav__item--active" : ""}`
-                }
-              >
-                <span className="research-nav__index" aria-hidden="true">{index + 1}</span>
-                <span className="research-nav__label">{copy.nav[index]}</span>
-              </NavLink>
-            );
-          })}
-        </nav>
+        {/* 2026-12-04 visual upgrade: compact stage progress; reason text and next
+            step stay in the workspace stage indicator. */}
+        <SidebarProgress />
 
-        <NavLink to="/assistant" aria-label={language === "zh" ? "研究助手" : "Research assistant"} className={({ isActive }) => `research-nav__item research-nav__assistant${isActive ? " research-nav__item--active" : ""}`}>
-          <span className="research-nav__index" aria-hidden="true">↗</span>
-          <span className="research-nav__label">{language === "zh" ? "研究助手" : "Research assistant"}</span>
-        </NavLink>
+        <div className="sidebar-group">
+          <p className="research-nav__group">{language === "zh" ? "研究步骤" : "Research steps"}</p>
+          <nav className="research-nav" aria-label="Research steps">
+            {RESEARCH_STEPS.map((step, index) => {
+              const reason = lockReasonFor(step.path);
+              const locked = reason !== null;
+              return locked ? (
+                <span
+                  key={step.path}
+                  className="research-nav__item research-nav__item--locked"
+                  data-testid={`step-locked-${step.path}`}
+                  aria-disabled="true"
+                >
+                  <span className="research-nav__index" aria-hidden="true">{index + 1}</span>
+                  <span className="research-nav__label">{copy.nav[index]}</span>
+                  <span className="research-nav__state">{language === "zh" ? "已锁定" : "Locked"}</span>
+                </span>
+              ) : (
+                <NavLink
+                  key={step.path}
+                  to={step.path}
+                  aria-label={copy.nav[index]}
+                  end={step.path === "/"}
+                  className={({ isActive }) =>
+                    `research-nav__item${isActive ? " research-nav__item--active" : ""}`
+                  }
+                >
+                  <span className="research-nav__index" aria-hidden="true">{index + 1}</span>
+                  <span className="research-nav__label">{copy.nav[index]}</span>
+                </NavLink>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div className="sidebar-group">
+          <p className="research-nav__group">{language === "zh" ? "助手" : "Assistant"}</p>
+          <NavLink to="/assistant" aria-label={language === "zh" ? "研究助手" : "Research assistant"} className={({ isActive }) => `research-nav__item research-nav__assistant${isActive ? " research-nav__item--active" : ""}`}>
+            <span className="research-nav__index" aria-hidden="true">↗</span>
+            <span className="research-nav__label">{language === "zh" ? "研究助手" : "Research assistant"}</span>
+          </NavLink>
+        </div>
         <p className="evidence-rule">{copy.evidenceRule}</p>
       </aside>
 

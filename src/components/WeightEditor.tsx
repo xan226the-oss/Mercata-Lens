@@ -84,6 +84,18 @@ export function WeightEditor({ weights, onReplaceWeights, onReset, resetKey, onV
         </div>
         <button type="button" onClick={reset}>Restore defaults</button>
       </div>
+      {/* 2026-12-04 visual upgrade: the five weights as one proportional bar, so an
+          unbalanced draft is visible before the total error appears. Decorative only —
+          exact values stay in the labelled inputs and the total line. */}
+      <div className="weight-editor__distribution" aria-hidden="true">
+        {OPPORTUNITY_DIMENSIONS.map((dimension) => (
+          <span
+            key={dimension}
+            className={`weight-editor__seg weight-editor__seg--${dimension}`}
+            style={{ flexGrow: Math.max(0, parsed[dimension] ?? 0) }}
+          />
+        ))}
+      </div>
       <div className="weight-editor__fields">
         {OPPORTUNITY_DIMENSIONS.map((dimension) => {
           const errorId = `weight-error-${dimension}`;

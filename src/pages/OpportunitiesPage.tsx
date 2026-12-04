@@ -6,6 +6,9 @@
 import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { calculateContribution, type EconomicResult } from "../domain/economics";
 import { EconomicsEditor } from "../components/EconomicsEditor";
+import { EconomicsBars } from "../components/EconomicsBars";
+import { HypothesisMatrix } from "../components/HypothesisMatrix";
+import { ContributionStack } from "../components/ContributionStack";
 import { OpportunityCard } from "../components/OpportunityCard";
 import { WeightEditor } from "../components/WeightEditor";
 import { PageHeader } from "../components/PageHeader";
@@ -216,6 +219,11 @@ export function OpportunitiesPage() {
           resetKey={opportunityWeightsResetKey}
           onValidityChange={setWeightsValid}
         />
+        {/* 2026-12-04: comparison views sit above the three cards — the matrix answers
+            "which hypothesis is stronger on which dimension", the stack answers
+            "what is each total made of". Both read the same domain scores. */}
+        <HypothesisMatrix hypotheses={hypotheses} scores={ranking.scores} winnerId={ranking.winnerId} />
+        <ContributionStack hypotheses={hypotheses} scores={ranking.scores} />
         <div className="opportunity-grid">
           {hypotheses.map((opportunity) => {
             const score = ranking.scores.find((item) => item.opportunityId === opportunity.id) ?? scoreOpportunity(opportunity, opportunityWeights);
@@ -235,6 +243,7 @@ export function OpportunitiesPage() {
             </article>
           ))}
         </section>
+        <EconomicsBars results={results} invalidScenarioIds={invalidDraftScenarioIds} />
         <EconomicsEditor resetKey={economicScenariosResetKey} scenarios={economicScenarios} onReplaceScenario={replaceEconomicScenario} onDraftValidityChange={markDraftValidity} />
       </section>
     </div>

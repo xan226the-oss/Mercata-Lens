@@ -8,6 +8,7 @@ import {useResearch} from '../research/ResearchContext';
 import {useLanguage} from '../app/LanguageContext';
 import {annotationsFor,aspectProvenance,coverageNote,summarizeAspects,validateAnnotations,ASPECT_REVISION} from '../domain/aspects';
 import {AspectEditor} from './AspectEditor';
+import {TopicHeatmap} from './TopicHeatmap';
 import './aspects.css';
 
 export function AspectWorkbench(){
@@ -55,6 +56,10 @@ export function AspectWorkbench(){
   <div className="aspect-table-scroll"><table><caption>{t('主题情感统计','Aspect sentiment statistics')}</caption><thead><tr>{[t('主题组 / 标签','Group / topic'),t('涉及评论','Reviews'),t('情感分布','Sentiment mix'),t('正面','Positive'),t('负面','Negative'),t('中性','Neutral')].map(h=><th key={h} scope="col">{h}</th>)}</tr></thead><tbody>{ranked.map(row=>{
    const denom=row.positive+row.negative+row.neutral;
    return <tr key={row.topic} className={showInsight&&row.topic===top.topic?'aspect-row--top':undefined}><th scope="row"><small>{row.group}</small><button disabled={dirty||pending} onClick={()=>setTopic(row.topic)}>{zh?row.topic:row.en}</button></th><td>{row.reviewCount}</td><td className="aspect-mix">{denom>0?<><span className="aspect-mix__bar" aria-hidden="true"><span className="aspect-mix__pos" style={{width:`${row.positive/denom*100}%`}}/><span className="aspect-mix__neg" style={{width:`${row.negative/denom*100}%`}}/><span className="aspect-mix__neu" style={{width:`${row.neutral/denom*100}%`}}/></span><span className="aspect-mix__label">{t(`${Math.round(row.negative/denom*100)}% 负面`,`${Math.round(row.negative/denom*100)}% negative`)}</span></>:<span className="aspect-mix__label">{t('暂无标注','No annotations')}</span>}</td><td>{row.positive}</td><td className={row.negative>=3?'aspect-neg--high':undefined}>{row.negative}</td><td>{row.neutral}</td></tr>;})}</tbody></table></div>
+  {/* 2026-12-04 visual upgrade: the ranked table answers "which topic is most negative";
+      this matrix answers "where does the whole distribution sit" without re-reading 19 rows.
+      Same summarizeAspects counts, no new computation, no interactive controls. */}
+  <TopicHeatmap topics={summary.topics} zh={zh}/>
   <div className="aspect-filters"><label>{t('主题筛选','Filter topic')}<select value={topic} disabled={dirty||pending} onChange={e=>setTopic(e.target.value)}><option value="">{t('全部主题','All topics')}</option>{summary.topics.map(row=><option key={row.topic} value={row.topic}>{zh?row.topic:row.en}</option>)}</select></label><label>{t('情感筛选','Filter sentiment')}<select value={sentiment} disabled={dirty||pending} onChange={e=>setSentiment(e.target.value)}><option value="">{t('全部情感','All sentiments')}</option><option value="正面">{t('正面','Positive')}</option><option value="负面">{t('负面','Negative')}</option><option value="中性">{t('中性','Neutral')}</option></select></label>
   <label>{t('选择评论','Aspect review')}<select value={review?.reviewId??''} disabled={dirty||pending} onChange={e=>setId(e.target.value)}>{filtered.map(r=><option key={r.reviewId} value={r.reviewId}>{r.reviewId} · {r.productId}</option>)}</select></label></div>
   {/* 2026-11-18 usability P0-5: the original-text block now has a named, highlighted section

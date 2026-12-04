@@ -48,3 +48,66 @@
 .aspect-workbench tbody tr:hover { background: var(--color-surface-subtle, #f8fafb); }
 .aspect-workbench tr.aspect-row--top td { background: #fdfaf3; }
 .aspect-workbench tr.aspect-row--top:hover td { background: #fbf5e7; }
+
+/* 2026-12-04 visual upgrade (v1.1): topic × sentiment intensity matrix.
+   One shared --cell-intensity scale (0–1) across all cells so equal counts look equal.
+   Colour is a magnitude aid only — every cell still prints its own count. */
+.topic-heatmap { margin: 22px 0; padding: 18px; border: 1px solid var(--color-border-hairline, #e7edf2); border-radius: var(--radius-md, 8px); background: var(--color-surface, #fff); }
+.topic-heatmap h3 { margin: 6px 0 8px; font-size: 16px; }
+.topic-heatmap p { margin: 0; max-width: 90ch; color: var(--color-muted, #687586); font-size: 13px; line-height: 1.6; }
+.topic-heatmap__scroll { overflow-x: auto; max-width: 100%; margin-top: 14px; }
+.topic-heatmap__table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.topic-heatmap__caption { padding-bottom: 8px; color: var(--color-muted, #687586); font-size: 12px; text-align: left; }
+.topic-heatmap__table thead th { padding: 8px 10px; background: var(--color-surface-sunken, #eef2f5); color: var(--color-muted, #687586); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; text-align: right; border-bottom: 1px solid var(--color-border-strong, #c5d0da); }
+.topic-heatmap__table thead th:first-child { text-align: left; }
+.topic-heatmap__table tbody th { padding: 8px 10px; font-weight: 500; text-align: left; border-bottom: 1px solid var(--color-border-hairline, #e7edf2); }
+.topic-heatmap__group-row th { padding: 8px 10px; background: var(--color-surface-subtle, #f8fafb); color: var(--color-muted, #687586); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; border-bottom: 1px solid var(--color-border-hairline, #e7edf2); }
+.topic-heatmap__cell { padding: 0; text-align: right; border-bottom: 1px solid var(--color-border-hairline, #e7edf2); }
+.topic-heatmap__count { display: block; padding: 8px 10px; color: var(--color-ink, #24313e); font-weight: 600; }
+/* Sentiment hue stays fixed per column; only the tint depth varies with intensity. */
+.topic-heatmap__cell--positive { background: color-mix(in srgb, var(--viz-2, #2e7462) calc(var(--cell-intensity, 0) * 34%), transparent); }
+.topic-heatmap__cell--negative { background: color-mix(in srgb, var(--viz-4, #a4473d) calc(var(--cell-intensity, 0) * 34%), transparent); }
+.topic-heatmap__cell--neutral { background: color-mix(in srgb, var(--viz-5, #687586) calc(var(--cell-intensity, 0) * 30%), transparent); }
+.topic-heatmap__total { padding: 8px 10px; text-align: right; color: var(--color-muted, #687586); border-bottom: 1px solid var(--color-border-hairline, #e7edf2); }
+.topic-heatmap__legend { display: flex; align-items: center; gap: 8px; margin-top: 12px !important; }
+.topic-heatmap__scale { display: inline-flex; gap: 2px; }
+.topic-heatmap__scale-step { width: 18px; height: 10px; border-radius: 2px; border: 1px solid var(--color-border-hairline, #e7edf2); background: color-mix(in srgb, var(--viz-1, #376d9e) calc(var(--cell-intensity, 0) * 34%), transparent); }
+@media (max-width: 600px) {
+  .topic-heatmap { padding: 14px; }
+  .topic-heatmap__table { font-size: 12px; }
+  .topic-heatmap__table thead th, .topic-heatmap__table tbody th, .topic-heatmap__count, .topic-heatmap__total { padding: 6px 6px; }
+}
+
+/* 2026-12-04 fix: the v1.1 `.aspect-workbench th` rule (uppercase micro-label header)
+   also matched the heatmap's row headers, so topic names were uppercased. The heatmap
+   is a data matrix, not a header strip — restore sentence case and normal weight for
+   its body rows, and keep the uppercase treatment only for its column header. */
+.aspect-workbench .topic-heatmap__table tbody th {
+  background: none;
+  color: var(--color-ink, #24313e);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.aspect-workbench .topic-heatmap__table .topic-heatmap__group-row th {
+  background: var(--color-surface-subtle, #f8fafb);
+  color: var(--color-muted, #687586);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.aspect-workbench .topic-heatmap__table tbody tr:hover th,
+.aspect-workbench .topic-heatmap__table tbody tr:hover td {
+  background: var(--color-surface-subtle, #f8fafb);
+}
+
+/* 2026-12-04: at narrow widths the matrix scrolls horizontally rather than
+   compressing; without a floor the topic column collapses to one word per line. */
+@media (max-width: 600px) {
+  .topic-heatmap__table { min-width: 460px; }
+  .topic-heatmap__table tbody th { min-width: 150px; }
+}

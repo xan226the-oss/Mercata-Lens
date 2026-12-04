@@ -27,7 +27,7 @@ await page.route("**/api/agent/status", (route) => route.fulfill({ json: { enabl
 for (const [name, route] of routes) {
   await page.goto(base + route, { waitUntil: "networkidle" });
   await page.waitForTimeout(1200);
-  await page.screenshot({ path: path.join(outDir, `${name}${suffix}.png`), fullPage: false });
+  await page.screenshot({ path: path.join(outDir, `${name}${suffix}.png`), fullPage: process.env.FULL_PAGE === "1" });
   console.log(`captured ${name}`);
 }
 

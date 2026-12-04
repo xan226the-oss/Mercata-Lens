@@ -2607,3 +2607,498 @@ progress::-moz-progress-bar {
 .metric-card__calculation {
   font-size: 12px;
 }
+
+/* --- Hypothesis matrix (2026-12-04) --------------------------------------- */
+.hyp-matrix {
+  margin: 24px 0 8px;
+  padding: 20px;
+  border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.hyp-matrix__scroll {
+  margin-top: 14px;
+  overflow-x: auto;
+}
+
+.hyp-matrix__table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.hyp-matrix__table th,
+.hyp-matrix__table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--color-border-hairline);
+  text-align: left;
+  vertical-align: top;
+}
+
+.hyp-matrix__table thead th {
+  border-bottom: 1px solid var(--color-border-strong);
+  background: var(--color-surface-sunken);
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hyp-matrix__table tbody th {
+  width: 150px;
+  font-weight: 600;
+}
+
+.hyp-matrix__table .is-winner {
+  background: #f6fbf9;
+}
+
+.hyp-matrix__table thead th.is-winner {
+  background: #e8f2ee;
+  color: var(--color-success);
+}
+
+.hyp-matrix__lead {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--color-success);
+  color: #fff;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+
+.hyp-matrix__cell {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hyp-matrix__value {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.hyp-matrix__kind {
+  color: var(--color-muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.hyp-matrix__bar {
+  display: block;
+  height: 6px;
+  margin: 6px 0 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--viz-track);
+}
+
+.hyp-matrix__bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--viz-1);
+}
+
+.hyp-matrix__contribution {
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+.hyp-matrix__missing {
+  color: var(--color-muted);
+}
+
+.hyp-matrix__legend {
+  margin: 12px 0 0;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+/* --- Contribution stack (2026-12-04) -------------------------------------- */
+.contrib-stack {
+  margin: 16px 0 8px;
+  padding: 20px;
+  border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.contrib-stack__list {
+  display: grid;
+  gap: 16px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contrib-stack__row {
+  padding: 14px;
+  border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-subtle);
+}
+
+.contrib-stack__head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.contrib-stack__rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.contrib-stack__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.contrib-stack__total {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.contrib-stack__bar {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  margin: 10px 0;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--viz-track);
+}
+
+.contrib-stack__seg {
+  height: 100%;
+  min-width: 2px;
+}
+
+.contrib-stack__seg--demand { background: var(--viz-1); }
+.contrib-stack__seg--supply_gap { background: var(--viz-2); }
+.contrib-stack__seg--economics { background: var(--viz-3); }
+.contrib-stack__seg--differentiation { background: var(--viz-5); }
+.contrib-stack__seg--risk { background: var(--viz-4); }
+
+.contrib-stack__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.contrib-stack__dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 2px;
+}
+
+.contrib-stack__note,
+.contrib-stack__empty {
+  margin: 14px 0 0;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+/* --- Economics bars (2026-12-04) ------------------------------------------ */
+.econ-bars {
+  margin: 20px 0;
+  padding: 20px;
+  border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.econ-bars__list {
+  display: grid;
+  gap: 14px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.econ-bars__row {
+  padding: 14px;
+  border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-subtle);
+}
+
+.econ-bars__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.econ-bars__margin {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e8f2ee;
+  color: var(--color-success);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.econ-bars__margin.is-negative {
+  background: #fdf0ef;
+  color: var(--color-danger);
+}
+
+.econ-bars__state {
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.econ-bars__bar {
+  display: flex;
+  gap: 2px;
+  height: 16px;
+  margin: 10px 0 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--viz-track);
+}
+
+.econ-bars__bar--empty {
+  background: repeating-linear-gradient(135deg, var(--viz-track) 0 6px, #f4f7f9 6px 12px);
+}
+
+.econ-bars__seg--costs { background: var(--viz-5); }
+.econ-bars__seg--contribution { background: var(--viz-2); }
+.econ-bars__seg--contribution.is-negative { background: var(--viz-4); }
+
+.econ-bars__values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.econ-bars__values em {
+  margin-right: 4px;
+  color: var(--color-muted);
+  font-size: 11px;
+  font-style: normal;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.econ-bars__values .is-negative {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.econ-bars__hint {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.econ-bars__bar {
+  position: relative;
+}
+
+.econ-bars__seg--overrun {
+  background: var(--viz-4);
+}
+
+/* Marks where the sale price ends, so an overrun reads against a reference. */
+.econ-bars__marker {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--color-ink);
+}
+
+.econ-bars__hint--negative {
+  margin-top: 8px;
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+/* 2026-12-04 visual upgrade (v1.1): joint price × rating view on the category page.
+   Pure SVG, no chart library. Axes cover only the observed sample range and say so. */
+.price-scatter {
+  padding: 20px;
+  border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.price-scatter h2 {
+  margin: 6px 0 8px;
+  font-size: 17px;
+}
+
+.price-scatter .section-heading p {
+  max-width: 90ch;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.price-scatter__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 14px;
+  overflow: visible;
+}
+
+.price-scatter__grid line {
+  stroke: var(--color-border-hairline);
+  stroke-width: 1;
+}
+
+.price-scatter__axis line {
+  stroke: var(--color-border-strong);
+  stroke-width: 1;
+}
+
+.price-scatter__axis text {
+  fill: var(--color-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.price-scatter__axis-label {
+  fill: var(--color-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.price-scatter__median line {
+  stroke: var(--color-primary-strong, #245578);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
+.price-scatter__median text {
+  fill: var(--color-primary-strong, #245578);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.price-scatter__points circle {
+  fill: var(--viz-1);
+  fill-opacity: 0.72;
+  stroke: var(--color-surface);
+  stroke-width: 1.5;
+}
+
+.price-scatter__points circle:hover {
+  fill-opacity: 1;
+  stroke: var(--color-primary-strong, #245578);
+}
+
+.price-scatter__legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.price-scatter__swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--viz-1);
+}
+
+/* 2026-12-04 visual upgrade (v1.1): brand share and attribute coverage rows gain a
+   proportion bar. Counts and percentages stay verbatim; the bar is an aria-hidden aid. */
+.brand-share__head {
+  display: flex;
+  flex: 1 1 auto;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.brand-share__head span {
+  color: var(--color-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.brand-share__bar {
+  display: block;
+  flex: 1 0 100%;
+  height: 8px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--viz-track);
+}
+
+.brand-share__bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--viz-1);
+}
+
+.brand-share__bar--coverage > span {
+  background: var(--viz-2);
+}
+
+.category-brand-share li,
+.category-attribute-coverage li {
+  align-items: baseline;
+}
+
+/* 2026-12-04: the SVG scales with its viewBox, so at 390px an 11px label renders
+   at roughly 5px — unreadable. Raise the viewBox-unit font size and thin the
+   x-axis ticks so the enlarged labels do not collide. */
+@media (max-width: 600px) {
+  .price-scatter { padding: 16px; }
+
+  .price-scatter__axis text { font-size: 22px; }
+  .price-scatter__axis-label { font-size: 22px; }
+  .price-scatter__median text { font-size: 22px; }
+
+  /* 5 ticks across ~300px no longer fit at this size; keep every other one. */
+  .price-scatter__axis text:nth-of-type(even) { display: none; }
+
+  .price-scatter__legend { align-items: flex-start; font-size: 12px; line-height: 1.5; }
+  .price-scatter__swatch { margin-top: 3px; }
+}

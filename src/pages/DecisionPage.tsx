@@ -7,7 +7,7 @@ import { ValidationPlan } from "../components/ValidationPlan";
 import { buildDecisionReport, type DecisionConditions } from "../domain/decision";
 import { aspectPainPoints, ASPECT_REVISION } from "../domain/aspects";
 import { calculateContribution } from "../domain/economics";
-import { rankOpportunities, type OpportunityId } from "../domain/opportunities";
+import { rankOpportunities, OPPORTUNITY_NAMES, type OpportunityId } from "../domain/opportunities";
 import { createOpportunityHypotheses } from "../data/opportunityHypotheses";
 import { useResearch } from "../research/ResearchContext";
 import { downloadResearchExport } from "../data/researchExport";
@@ -119,7 +119,7 @@ export function DecisionPage(): ReactElement {
         </div>
         <fieldset className="decision-trigger-fieldset"><legend>Explicitly triggered stop conditions</legend>{savedConditions.stopConditions.length === 0 ? <p>No stop conditions entered.</p> : savedConditions.stopConditions.map((condition, index) => <label key={`${condition}-${index}`}><input type="checkbox" checked={triggeredStopConditions.includes(condition)} onChange={(event) => setTriggeredStopConditions((current) => event.target.checked ? [...current, condition] : current.filter((item) => item !== condition))} />{condition}</label>)}</fieldset>
       </section>
-      <ValidationPlan report={report} onEvidenceClick={setSelectedEvidenceId} />
+      <ValidationPlan report={report} onEvidenceClick={setSelectedEvidenceId} hypothesisNames={OPPORTUNITY_NAMES} />
       <section className="decision-evidence-focus" aria-live="polite" data-testid="decision-selected-evidence">{selectedEvidenceId ? <><strong>{selectedEvidenceId}</strong>{evidenceDetail(selectedEvidenceId, dataset, economicScenarios, hypotheses)}</> : "Select an evidence reference to inspect its source or calculation explanation."}</section>
       {/* 2026-11-18 usability P1: readable export filename (date + review count instead of a bare
           default name) and an explicit success notice — 3/5 participants hunted the download list

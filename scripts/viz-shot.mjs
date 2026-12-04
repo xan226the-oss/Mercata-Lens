@@ -45,6 +45,8 @@ async function shoot(route, selector, name) {
 await shoot("/opportunities", ".hyp-matrix", "opportunities-matrix");
 await shoot("/opportunities", ".contrib-stack", "opportunities-stack");
 await shoot("/opportunities", ".econ-bars", "opportunities-economics");
+await shoot("/decision", ".evidence-balance", "decision-evidence-balance");
+await shoot("/decision", ".assumption-ledger", "decision-assumption-ledger");
 await shoot("/category", ".price-scatter", "category-scatter");
 await shoot("/category", ".category-brand-share", "category-brand-share");
 await shoot("/category", ".category-attribute-coverage", "category-attribute-coverage");
@@ -59,6 +61,8 @@ await narrow.route("**/api/agent/status", (route) => route.fulfill({ json: { ena
 for (const [route, selector, name] of [
   ["/category", ".price-scatter", "category-scatter-390"],
   ["/pain-points", ".topic-heatmap", "pain-points-heatmap-390"],
+  ["/decision", ".evidence-balance", "decision-evidence-balance-390"],
+  ["/decision", ".assumption-ledger", "decision-assumption-ledger-390"],
 ]) {
   await narrow.goto(base + route, { waitUntil: "networkidle" });
   await narrow.waitForTimeout(1200);

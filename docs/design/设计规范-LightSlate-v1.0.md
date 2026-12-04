@@ -227,6 +227,21 @@
 2. **宽表在窄屏需要最小宽度**。热力矩阵首列被压成逐词换行；给表格 `min-width: 460px` + 首列 `min-width: 150px`，让它在 `overflow-x: auto` 容器内横滑，而不是压缩。
 3. **表格样式污染要靠特异性修**。v1.1 的 `.aspect-workbench th`（大写微标签）会命中热力矩阵的行头，导致主题名被全大写。用 `.aspect-workbench .topic-heatmap__table tbody th` 提特异性覆盖，只保留列头的大写处理。
 
+#### 11.4.2 第三批可视化（2026-12-04 下午，决策页）
+
+范围：决策页两件。动因是验证计划整页都是散文块加扁平 ID 列表，读者看不出最关键的结构。
+
+| 组件 | 形式 | 约束 |
+|---|---|---|
+| 证据构成 `EvidenceBalance` | 支持/反对各一条按证据类型分段的堆叠条 + 逐类计数 | 计数必须与下方 ID 列表逐一对应；文案必须声明「更长的段不是更强的证据」 |
+| 假设台账 `AssumptionLedger` | 三假设 × 五维度矩阵，单元格为 R/E/A 标记 + 计数 | 排名 `incomplete` 时**整块不渲染**（不能暗示结果）；未知前缀不臆造类型 |
+
+本批暴露的一个真实结构发现（Demo 数据）：**7 条支持证据是 3 review + 1 economics + 3 assumption，而 3 条反对证据全部是 assumption**。扁平列表里看不出这一点，读者容易误以为反对意见建立在观测到的评论上。`EvidenceBalance` 在此条件下额外渲染一句说明：反对记录全是陈述性假设，应视为待回应的挑战，而非观测到的反证。
+
+本批新增一条布局教训（第 4 条）：
+
+4. **单列 grid 的隐式轨道是 `auto`，grid 项默认 `min-width: auto`**。给宽表设 `min-width` 后，这个宽度会沿 grid 链一路上溯，把整个文档撑过视口——本例 `.assumption-ledger__table` 的 520px 让 `documentElement.scrollWidth` 在 390px 下变成 606，e2e 的无横向溢出断言直接失败。修法是把轨道钉成 `grid-template-columns: minmax(0, 1fr)` 并给子项 `min-width: 0`，表格自己的 `min-width` 保留、在 `overflow-x: auto` 容器内横滑。**凡在 grid 容器里放带 `min-width` 的表格，都要检查这一条。**
+
 ### 11.5 无障碍实测对比度（WCAG AA）
 
 | 组合 | 实测 | 结论 |
@@ -240,7 +255,7 @@
 
 ### 11.6 维护规则补充
 
-5. 改动视觉层后必须同时跑 `npm test` 与 `npx playwright test`；e2e 曾在 2026-11-18 之后长期未跑，出现过陈旧断言（已修复），此后视觉改动一律双跑。当前基线：**332 单测 / 10 e2e**。
+5. 改动视觉层后必须同时跑 `npm test` 与 `npx playwright test`；e2e 曾在 2026-11-18 之后长期未跑，出现过陈旧断言（已修复），此后视觉改动一律双跑。当前基线：**344 单测 / 10 e2e**。
 6. 新增可视化必须先确认不与既有 `getByText` / `getByRole` 严格模式断言冲突；装饰性图形一律 `aria-hidden` 且不重复既有文案。
 7. **JSX 数组不得在 `<tbody>` / `<table>` 下留空白文本节点**。React 会对 `<tbody>` 下的空白文本节点发 hydration 警告，而 e2e 的 `assertRuntimeClean` 断言 console error 为空——一个多余空格就会让整套 e2e 变红。编辑已有 JSX 时注意不要在 `})}` 与 `</tbody>` 之间引入换行或空格。
 8. 元素级截图不要用 `locator.screenshot()` 截高于视口的元素：它会滚动并拼接瓦片，实测在热力矩阵上产生顶部空白带并丢掉表头行，截出来的图与真实页面不符。做法是先 `setViewportSize` 到元素高度再截，截完还原。

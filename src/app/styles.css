@@ -3102,3 +3102,262 @@ progress::-moz-progress-bar {
   .price-scatter__legend { align-items: flex-start; font-size: 12px; line-height: 1.5; }
   .price-scatter__swatch { margin-top: 3px; }
 }
+
+/* 2026-12-04 visual upgrade (v1.1): decision-page structure views.
+   Two components that surface what the flat ID lists and prose blocks hide:
+   the evidence-kind split per side, and the reference composition per dimension.
+   Both are derived from data the plan already renders — no new judgement. */
+.evidence-balance,
+.assumption-ledger {
+  padding: 18px;
+  border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.evidence-balance h3,
+.assumption-ledger h3 {
+  margin: 6px 0 8px;
+  font-size: 16px;
+}
+
+.evidence-balance .section-heading p,
+.assumption-ledger .section-heading p {
+  max-width: 90ch;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.evidence-balance__rows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.evidence-balance__row {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--color-border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-subtle);
+}
+
+.evidence-balance__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.evidence-balance__total {
+  color: var(--color-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.evidence-balance__bar {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  margin: 10px 0;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--viz-track);
+}
+
+.evidence-balance__seg {
+  flex-basis: 0;
+  min-width: 4px;
+  border-radius: 2px;
+}
+
+.evidence-balance__seg--review,
+.evidence-balance__swatch--review { background: var(--viz-1); }
+.evidence-balance__seg--economics,
+.evidence-balance__swatch--economics { background: var(--viz-3); }
+.evidence-balance__seg--assumption,
+.evidence-balance__swatch--assumption { background: var(--viz-5); }
+
+.evidence-balance__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.evidence-balance__legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.evidence-balance__legend li.is-empty {
+  color: var(--color-muted);
+}
+
+.evidence-balance__legend strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.evidence-balance__swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.evidence-balance__empty {
+  margin: 8px 0 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+/* The one structural finding worth stating in words: an opposition record made
+   entirely of assumptions is a challenge to answer, not observed counter-evidence. */
+.evidence-balance__note {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border: 1px solid #ead4a3;
+  border-radius: var(--radius-sm);
+  background: #fff7e6;
+  color: #855a17;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.assumption-ledger__scroll {
+  overflow-x: auto;
+  max-width: 100%;
+  margin-top: 14px;
+}
+
+.assumption-ledger__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.assumption-ledger__table thead th {
+  padding: 8px 10px;
+  background: var(--color-surface-sunken);
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border-strong);
+}
+
+.assumption-ledger__table tbody th {
+  padding: 10px;
+  font-weight: 500;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border-hairline);
+}
+
+.assumption-ledger__table td {
+  padding: 10px;
+  border-bottom: 1px solid var(--color-border-hairline);
+}
+
+.assumption-ledger__cell--bare {
+  background: #fdfaf3;
+}
+
+.assumption-ledger__marks {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.assumption-ledger__mark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.assumption-ledger__mark--review { background: var(--viz-1); }
+.assumption-ledger__mark--economics { background: var(--viz-3); }
+.assumption-ledger__mark--assumption { background: var(--viz-5); }
+
+.assumption-ledger__count {
+  font-variant-numeric: tabular-nums;
+}
+
+.assumption-ledger__none {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.assumption-ledger__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.assumption-ledger__swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-left: 8px;
+  border-radius: 2px;
+}
+
+.assumption-ledger__swatch--linked { background: var(--viz-1); }
+.assumption-ledger__swatch--bare { background: #fdfaf3; border: 1px solid var(--color-border-strong); }
+
+@media (max-width: 900px) {
+  .evidence-balance__rows {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .evidence-balance,
+  .assumption-ledger {
+    padding: 14px;
+  }
+
+  .assumption-ledger__table {
+    min-width: 520px;
+  }
+}
+
+/* 2026-12-04 fix: a wide table inside a grid item was widening the whole page.
+   `.decision-page` / `.validation-plan` are single-column grids whose implicit
+   track is `auto`, and grid items default to `min-width: auto` — so the heatmap
+   and ledger tables' min-width propagated up and pushed the document past the
+   viewport at 390px, failing the e2e no-horizontal-overflow assertion.
+   Pin the track to minmax(0, 1fr) and let the items shrink; the tables keep their
+   own min-width and scroll inside their overflow-x containers. */
+.decision-page,
+.validation-plan {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.decision-page > *,
+.validation-plan > * {
+  min-width: 0;
+}
+
+.validation-plan__grid > *,
+.validation-plan__conditions > *,
+.decision-conditions__fields > * {
+  min-width: 0;
+}

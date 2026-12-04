@@ -1,0 +1,5 @@
+﻿review_id,product_id,rating,review_text,review_date,verified_purchase,source_url
+t101,t01,2,Hard to clean corners.,2026-11-02,true,https://example.com/demo/review/t101
+t102,t01,4,Quiet pump at night.,2026-11-03,true,https://example.com/demo/review/t102
+t103,t02,3,Filter costs add up.,2026-11-04,false,https://example.com/demo/review/t103
+t104,t02,5,Easy to refill.,2026-11-05,true,https://example.com/demo/review/t104

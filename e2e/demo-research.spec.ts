@@ -36,13 +36,16 @@ async function runDemoFlow(page: Page, width: number) {
   await page.goto("/");
   await expect(page.getByTestId("source-badge")).toHaveText("Demo data");
   await expect(page.locator(".evidence-rule")).toHaveText("Review count is not sales");
+  /* The stage indicator also links to step pages, so step navigation is scoped to
+     the sidebar to keep these clicks unambiguous. */
+  const stepsNav = page.getByRole("navigation", { name: "Research steps" });
 
   await page.getByRole("link", { name: "Data quality", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Data quality" })).toBeVisible();
-  await page.getByRole("link", { name: /Category overview/i }).click();
+  await stepsNav.getByRole("link", { name: /Category overview/i }).click();
   await expect(page.getByRole("heading", { name: /Category overview/i })).toBeVisible();
   const statusResponse=page.waitForResponse(r=>r.url().endsWith("/api/agent/status"));
-  await page.getByRole("link", { name: /Customer pain points/i }).click();
+  await stepsNav.getByRole("link", { name: /Customer pain points/i }).click();
   await (await statusResponse).finished();
   await page.getByRole("button", {name:"Switch to rule workbench"}).click();
   await expect(page.getByRole("heading", { name: /Customer pain-point evidence/i })).toBeVisible();
@@ -59,7 +62,7 @@ async function runDemoFlow(page: Page, width: number) {
   await page.getByRole("button", { name: "Corrected" }).click();
   await expect(page.getByText("Corrected").first()).toBeVisible();
 
-  await page.getByRole("link", { name: /Opportunity comparison/i }).click();
+  await stepsNav.getByRole("link", { name: /Opportunity comparison/i }).click();
   await expect(page.getByRole("heading", { name: "Opportunity comparison" })).toBeVisible();
   await page.getByLabel("Sale price").nth(1).fill("49.99");
   await expect(page.getByTestId("economics-result-base")).toContainText("Estimated per-unit contribution");
@@ -82,7 +85,7 @@ async function runDemoFlow(page: Page, width: number) {
   await opposition.click();
   await expect(page.getByTestId("selected-evidence")).toBeVisible();
 
-  await page.getByRole("link", { name: /Decision & validation plan/i }).click();
+  await stepsNav.getByRole("link", { name: /Decision & validation plan/i }).click();
   await expect(page.getByRole("heading", { name: "Decision & validation plan" })).toBeVisible();
   await page.getByLabel("Continue conditions").fill("Continue while evidence remains traceable.\n   ");
   await page.getByLabel("Pause conditions").fill("Pause for human review.");
@@ -99,7 +102,9 @@ async function runDemoFlow(page: Page, width: number) {
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download JSON" }).click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toBe("mercata-lens-research.json");
+  // Readable filename (date + review count) is the intended behavior since the
+  // 2026-11-18 usability fix; the old fixed name assertion was stale.
+  expect(download.suggestedFilename()).toMatch(/^mercata-lens-research-\d{4}-\d{2}-\d{2}-76reviews\.json$/);
   const downloadPath = await download.path();
   expect(downloadPath).not.toBeNull();
   const payload = JSON.parse(await fs.readFile(downloadPath!, "utf8")) as Record<string, unknown>;

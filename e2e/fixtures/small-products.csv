@@ -1,0 +1,3 @@
+﻿product_id,title,brand,price_usd,rating,review_count,category,material,capacity,filter_cost,source_url,observed_at
+t01,Tiny Fountain One,TinyBrand,29.99,4.1,12,Cat Water Fountain,Stainless Steel,2.5L,7.99,https://example.com/demo/product/t01,2026-11-01
+t02,Tiny Fountain Two,TinyBrand,39.99,3.9,8,Cat Water Fountain,Plastic,2L,5.99,https://example.com/demo/product/t02,2026-11-01

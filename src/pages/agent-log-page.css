@@ -1,0 +1,7 @@
+/* 2026-12-11: 动作记录页的面包屑与阶段行；主体样式在 components/ledger.css。 */
+.agent-log-page{max-width:1440px;margin:0 auto;color:var(--color-ink)}
+.agent-log-page__intro{background:var(--color-surface);border:1px solid var(--color-border-hairline);border-radius:var(--radius-lg);box-shadow:var(--shadow-card);padding:26px 28px}
+.agent-log-page__intro h1{margin:8px 0 12px;font-size:clamp(26px,3vw,34px)}
+.agent-log-page__intro p{margin:0 0 12px;max-width:78ch;line-height:1.65;color:var(--color-muted)}
+.agent-log-page__stage{padding:12px 14px;border:1px solid var(--color-border-hairline);border-radius:8px;background:var(--color-surface-subtle);color:var(--color-ink)!important}
+@media(max-width:640px){.agent-log-page__intro{padding:18px}}

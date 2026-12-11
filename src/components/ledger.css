@@ -1,0 +1,215 @@
+/* 2026-12-11: 动作记录面板。沿用 Light Slate 令牌与 v1.1 的表格语言
+   （微字表头 + sunken 底 + hairline 行），新增内容只有「判定徽章」与
+   「工具属性」两类。 */
+
+.agent-log {
+  margin-top: 26px;
+  background: var(--color-surface, #fff);
+  border: 1px solid var(--color-border-hairline, #e7edf2);
+  border-radius: var(--radius-lg, 10px);
+  box-shadow: var(--shadow-card, 0 1px 2px rgb(36 49 62 / 4%));
+  padding: 24px;
+}
+
+.agent-log__head h2 {
+  margin: 8px 0 10px;
+  font-size: clamp(20px, 2.2vw, 26px);
+}
+
+.agent-log__head p {
+  margin: 0;
+  max-width: 78ch;
+  color: var(--color-muted, #687586);
+  font-size: 14px;
+}
+
+.agent-log__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1px;
+  margin: 20px 0;
+  background: var(--color-border-hairline, #e7edf2);
+  border: 1px solid var(--color-border-hairline, #e7edf2);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.agent-log__stats > div {
+  background: var(--color-surface-sunken, #eef2f5);
+  padding: 14px 16px;
+}
+
+.agent-log__stats dt {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--color-muted, #687586);
+}
+
+.agent-log__stats dd {
+  margin: 6px 0 0;
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink, #24313e);
+}
+
+.agent-log__empty {
+  margin: 0;
+  padding: 18px 20px;
+  border: 1px dashed var(--color-border-strong, #c5d0da);
+  border-radius: 8px;
+  color: var(--color-muted, #687586);
+  font-size: 14px;
+}
+
+/* Tabel min-width 只在自己的滚动容器内生效，避免沿 grid 链把整页撑宽
+   （2026-12-04 教训 4）。 */
+.agent-log__scroll {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.agent-log__table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+/* The caption doubles as a visual label above the grid; `.sr-only` stays for the a11y copy. */
+.agent-log__table caption {
+  caption-side: top;
+  width: 100%;
+  padding: 0 0 10px;
+  text-align: left;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--color-muted, #687586);
+}
+
+.agent-log__table th {
+  text-align: left;
+  padding: 10px 12px;
+  background: var(--color-surface-sunken, #eef2f5);
+  border-bottom: 1px solid var(--color-border-hairline, #e7edf2);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+  color: var(--color-muted, #687586);
+  white-space: nowrap;
+}
+
+.agent-log__table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--color-border-hairline, #e7edf2);
+  vertical-align: top;
+  color: var(--color-ink, #24313e);
+}
+
+.agent-log__table tbody tr:hover td {
+  background: var(--color-surface-subtle, #f8fafb);
+}
+
+.agent-log__seq,
+.agent-log__stage,
+.agent-log__ms {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted, #687586);
+  white-space: nowrap;
+}
+
+.agent-log__tool {
+  display: block;
+  font-weight: 600;
+}
+
+.agent-log__kind {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--color-muted, #687586);
+}
+
+.agent-log__action {
+  display: block;
+  margin-top: 6px;
+  color: var(--color-muted, #687586);
+  font-size: 12px;
+  max-width: 30ch;
+}
+
+.agent-log__io {
+  max-width: 32ch;
+  overflow-wrap: anywhere;
+}
+
+.agent-log__reason {
+  display: block;
+  margin-top: 6px;
+  color: #855a17; /* 5.81:1 on the amber surface — see design spec 11.3 */
+  font-size: 12px;
+}
+
+.agent-log__badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.agent-log__badge--accepted {
+  color: #1f6046;
+  background: #e8f3ed;
+  border-color: #b9d8c8;
+}
+
+.agent-log__badge--corrected {
+  color: #285a87;
+  background: #eaf1f7;
+  border-color: #bfd3e4;
+}
+
+.agent-log__badge--rejected {
+  color: #8a2c26;
+  background: #fbeceb;
+  border-color: #e8bdb8;
+}
+
+.agent-log__badge--insufficient,
+.agent-log__badge--invalidated {
+  color: #855a17;
+  background: #fdf3e0;
+  border-color: #ead4a3;
+}
+
+.agent-log__scope {
+  margin: 14px 0 0;
+  font-size: 12px;
+  color: var(--color-muted, #687586);
+}
+
+@media (max-width: 640px) {
+  .agent-log {
+    padding: 16px;
+  }
+
+  /* The grid is wider than the phone, so its caption must not inherit that width. */
+  .agent-log__scroll {
+    position: relative;
+    padding-top: 26px;
+  }
+
+  .agent-log__table caption {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    text-align: left;
+  }
+
+  .agent-log__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

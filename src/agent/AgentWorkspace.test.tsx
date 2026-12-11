@@ -1,6 +1,7 @@
 import { afterEach,it,expect,vi } from 'vitest';
 import '@testing-library/jest-dom/vitest';
 import { render,screen,waitFor,act } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
 import fs from 'node:fs';
 import { ResearchProvider,useResearch } from '../research/ResearchContext';
@@ -18,7 +19,8 @@ function setup(){
   return handler(JSON.parse(String(init?.body)));
  }));
  function Mutator(){const r=useResearch();return <button onClick={()=>r.applyReviewCorrection('r001',{add:['noise'],remove:[],reason:'test'})}>change revision</button>;}
- render(<LanguageProvider><ResearchProvider><AgentWorkspace/><Mutator/></ResearchProvider></LanguageProvider>);
+ // AgentWorkspace now links to /assistant/log, so it needs a router in tests.
+ render(<MemoryRouter><LanguageProvider><ResearchProvider><AgentWorkspace/><Mutator/></ResearchProvider></LanguageProvider></MemoryRouter>);
  return userEvent.setup();
 }
 const reply=(b:any)=>new Response(JSON.stringify({answer:'这条模拟样本提到清洗困难。',reviewIds:['r001'],requestId:b.requestId,revision:b.revision}));

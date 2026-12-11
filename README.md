@@ -35,6 +35,8 @@ All six routes are wired in the Light Slate shell. The research home page presen
 
 A deterministic stage indicator (`src/domain/researchStage.ts` + `src/components/StateIndicator.tsx`) derives the S1–S6 task stages from current session state and shows the current stage, the single blocking reason and the page that resolves it. It never navigates on its own and never calls a model, so **autonomous six-state orchestration remains unimplemented** — the next step is a suggestion the user chooses to take.
 
+`/assistant/log` (action ledger, 2026-12-11) records the deterministic tool calls a session actually ran — structural gate, phrase ruleset, aspect tagging candidate, citation check, scope notice — with input, output, verdict, reason and elapsed time. Rejected corrections and stale model answers are logged too, not dropped. The log is session memory only, is never pre-seeded, and counts model requests separately from deterministic calls; it records calls, not the quality of explanations. See `docs/graduation/2026-12-11-动作记录实现记录.md`.
+
 ## Visual workflow
 
 Mercata Lens uses a local Light Slate research workspace. Home shows the active evidence source, descriptive record counts, observed price range, provided-brand-label count, evidence readiness, and a compact price distribution when Category evidence is available. Data quality keeps the latest import attempt separate from the active valid dataset, so a rejected upload cannot appear to replace current research.
@@ -61,8 +63,10 @@ Open the printed local URL. The app runs entirely locally.
 ## Verification
 
 ```bash
-pnpm test -- --run   # unit + route contract tests
-pnpm build           # production build (tsc + vite build)
+pnpm test -- --run        # 358 unit + route contract tests
+pnpm test:e2e             # 13 Playwright specs
+pnpm test:agent-server    # 19 gateway tests
+pnpm build                # production build (tsc + vite build)
 ```
 
 ## Project structure

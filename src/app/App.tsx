@@ -1,4 +1,5 @@
 import { AgentWorkspace } from "../agent/AgentWorkspace";
+import { AgentLogPage } from "../pages/AgentLogPage";
 import { Routes, Route } from "react-router-dom";
 import { ResearchProvider } from "../research/ResearchContext";
 import { ResearchLayout } from "../research/ResearchLayout";
@@ -12,6 +13,7 @@ export default function App() {
         <ResearchLayout>
           <Routes>
             <Route path="/assistant" element={<AgentWorkspace />} />
+            <Route path="/assistant/log" element={<AgentLogPage />} />
             {researchRoutes.map((route, index) =>
               route.index ? (
                 <Route key={index} index element={route.element} />

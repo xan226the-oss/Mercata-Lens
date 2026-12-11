@@ -11,6 +11,7 @@
 import {AspectEditor} from '../components/AspectEditor';
 import {annotationsFor,aspectPainPoints,ASPECT_REVISION} from '../domain/aspects';
 import { useEffect,useMemo,useRef,useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useResearch } from '../research/ResearchContext';
 import { useLanguage } from '../app/LanguageContext';
 import { classifyReview,type PainPointCorrection } from '../domain/painPoints';
@@ -20,7 +21,7 @@ import './agent.css';
 
 /** A separate session layer: original deterministic analyses remain unchanged. */
 export function AgentWorkspace(){
- const {dataset,corrections,applyReviewCorrection,aspectOverrides,applyAspectOverride}=useResearch();
+ const {dataset,corrections,applyReviewCorrection,aspectOverrides,applyAspectOverride,ledger}=useResearch();
  const {language}=useLanguage();const zh=language==='zh';const t=(cn:string,en:string)=>zh?cn:en;
  // Gateway capability: checking (probing) → ready/disabled/offline. Drives whether input is enabled.
  const [capability,setCapability]=useState<'checking'|'ready'|'disabled'|'offline'>('checking');
@@ -56,14 +57,21 @@ export function AgentWorkspace(){
   const question=draft.trim(),id=crypto.randomUUID(),sentRevision=revision,controller=new AbortController();
   active.current={id,revision:sentRevision,controller};setPending(true);setError(null);
   const timer=setTimeout(()=>controller.abort(),35000);
+  const started=performance.now();
+  /** One ledger row per model round-trip; the elapsed time is the real request time. */
+  const logTurn=(outcome:'accepted'|'rejected'|'invalidated',outputZh:string,outputEn:string,reasonZh:string|null=null,reasonEn:string|null=null)=>ledger.record({stage:'S6',tool:'aspect_tagging',outcome,actionZh:'向本地网关发起一次解释请求',actionEn:'Send one explanation request to the local gateway',targetZh:`问题 · ${question.slice(0,40)}`,targetEn:`Question · ${question.slice(0,40)}`,outputZh,outputEn,reasonZh,reasonEn,durationMs:Math.round(performance.now()-started)});
   try {
    const response=await fetch('/api/agent/chat',{method:'POST',signal:controller.signal,headers:{'Content-Type':'application/json','X-Mercata-Agent':'1'},body:JSON.stringify({question,requestId:id,revision:sentRevision,sourceKind:dataset.sourceKind,history:messages.filter(m=>m.revision===sentRevision).slice(-12).map(m=>({role:m.role,content:m.content})),aspectCorrections:Object.entries(aspectOverrides).map(([reviewId,c])=>({reviewId,...c,source:c.source??'manual'})),corrections:Object.entries(corrections).map(([reviewId,c])=>({reviewId,...c}))})});
-   if(active.current?.id!==id||currentRevision.current!==sentRevision)return;
+   if(active.current?.id!==id||currentRevision.current!==sentRevision){logTurn('invalidated',t('回答未展示','Answer not shown'),'Answer not shown','研究数据在请求途中已变更','Research data changed while the request was in flight');return;}
    if(!response.ok){const b=await response.json().catch(()=>({}));throw new Error(b.error==='unverified_response'?'unverified_response':b.error==='model_not_configured'?'model_not_configured':'request_failed');}
    const result=verifyReply(await response.json(),id,sentRevision,new Set(dataset.reviews.map(r=>r.reviewId)));
-   if(active.current?.id!==id||currentRevision.current!==sentRevision)return;
+   if(active.current?.id!==id||currentRevision.current!==sentRevision){logTurn('invalidated',t('回答未展示','Answer not shown'),'Answer not shown','研究数据在请求途中已变更','Research data changed while the request was in flight');return;}
    setMessages(old=>[...old,{id:id+'-user',role:'user',content:question,revision:sentRevision,reviewIds:[]},{id,role:'assistant',content:result.answer,revision:sentRevision,reviewIds:result.reviewIds,scopeNotice:result.scopeNotice}]);setDraft('');
-  }catch(e){if(active.current?.id===id&&currentRevision.current===sentRevision){const code=e instanceof Error?e.message:'request_failed';setError(code);if(code==='model_not_configured')setCapability('disabled');}}
+   if(result.scopeNotice)logTurn('accepted',t('范围说明（无市场结论）','Scope notice, no market conclusion'),'Scope notice, no market conclusion');
+   else logTurn('accepted',`${result.reviewIds.length} 条引用，全部通过客户端复查`,`${result.reviewIds.length} citations, all re-verified on the client`);
+  }catch(e){if(active.current?.id===id&&currentRevision.current===sentRevision){const code=e instanceof Error?e.message:'request_failed';setError(code);if(code==='model_not_configured')setCapability('disabled');
+   if(code==='unverified_response')logTurn('rejected',t('回答未展示','Answer not shown'),'Answer not shown','未通过引用或格式校验','Failed citation or format verification');
+   else logTurn('invalidated',t('回答未展示','Answer not shown'),'Answer not shown','网关不可用或请求失败','Gateway unavailable or request failed');}}
   finally{clearTimeout(timer);if(active.current?.id===id){active.current=null;setPending(false);}}
  }
  function openEvidence(id:string,button:HTMLButtonElement){if(dirty&&id!==selected?.reviewId)return;citationOrigin.current=button;setSelectedId(id);setTab('evidence');requestAnimationFrame(()=>evidenceHeading.current?.focus());}
@@ -71,7 +79,7 @@ export function AgentWorkspace(){
  return <section className="agent-workspace">
   <div className="agent-intro"><span className="section-kicker">Mercata Lens</span><h1>{t('研究助手','Research assistant')}</h1><p>{t('边追问，边核对原文。模型解释需要人工抽查，不替代经营决策。','Ask questions alongside original evidence. Human review is required; no purchasing advice.')}</p></div>
   <p className="agent-boundary">{t('美国 · 宠物饮水机','US · Cat water fountain')} · {dataset?.sourceKind==='demo'?t('模拟数据','Synthetic demo'):t('当前数据','Current data')} · {dataset?.products.length??0} {t('个商品','products')} · {dataset?.reviews.length??0} {t('条评论，不是销量','reviews, not sales')} · {t('规则版本','Ruleset')} {PAIN_POINT_RULESET_VERSION} · {t('主题版本','Aspects')} {ASPECT_REVISION}</p>
-  <div className="agent-status" role="status">{capability==='checking'?t('检查模型状态……','Checking model status…'):capability==='ready'?t('模型调用已启用；当前仅分析内置模拟样本，发送时检查服务可用性。','Model enabled; built-in demo only. Availability is checked on send.'):capability==='disabled'?t('对话暂不可用，可继续查看规则分析。','Model is unavailable. Rule analysis remains available.'):t('未连接本地对话服务，可继续查看规则分析。','Local gateway is offline. Rule analysis remains available.')} <button onClick={()=>setStatusKey(v=>v+1)} disabled={pending}>{t('检查连接','Check connection')}</button></div>
+  <div className="agent-status" role="status">{capability==='checking'?t('检查模型状态……','Checking model status…'):capability==='ready'?t('模型调用已启用；当前仅分析内置模拟样本，发送时检查服务可用性。','Model enabled; built-in demo only. Availability is checked on send.'):capability==='disabled'?t('对话暂不可用，可继续查看规则分析。','Model is unavailable. Rule analysis remains available.'):t('未连接本地对话服务，可继续查看规则分析。','Local gateway is offline. Rule analysis remains available.')} <button onClick={()=>setStatusKey(v=>v+1)} disabled={pending}>{t('检查连接','Check connection')}</button><Link to="/assistant/log">{t('查看动作记录','View action log')}</Link></div>
   {dataset?.sourceKind==='user_upload'&&<p role="status">{t('本批模型功能不发送上传数据；请使用内置演示研究测试对话。','Uploaded data is not sent to the model. Use the built-in demo for dialogue.')}</p>}
   <details className="agent-rules"><summary>{t('查看当前负面主题汇总','Current negative aspect summary')}</summary><p>{t('程序统计，不代表市场需求。','Program-calculated sample signals, not market demand.')}</p><ul>{summaries.map(s=><li key={s.id}>{zh?s.labelZh:s.labelEn}: {s.matchedReviewCount} / {s.reviewDenominator}</li>)}</ul></details>
   <div className="agent-tabs" role="tablist" aria-label={t('研究内容','Research content')}>{(['dialogue','evidence'] as const).map(value=><button role="tab" id={'agent-tab-'+value} aria-controls={'agent-panel-'+value} aria-selected={tab===value} tabIndex={tab===value?0:-1} key={value} onKeyDown={e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?'dialogue':e.key==='End'?'evidence':value==='dialogue'?'evidence':'dialogue';setTab(next);document.getElementById('agent-tab-'+next)?.focus();}}} onClick={()=>setTab(value)}>{value==='dialogue'?t('对话','Dialogue'):t('证据','Evidence')}</button>)}</div>

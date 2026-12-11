@@ -15,8 +15,9 @@ interface LanguageContextValue {
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguage] = useState<Language>("en");
+/** `initialLanguage` exists for tests and for a future locale hint; default stays English. */
+export function LanguageProvider({ children, initialLanguage = "en" }: { children: ReactNode; initialLanguage?: Language }) {
+  const [language, setLanguage] = useState<Language>(initialLanguage);
   const value = useMemo(
     () => ({ language, setLanguage, toggleLanguage: () => setLanguage((current) => current === "en" ? "zh" : "en") }),
     [language],

@@ -67,7 +67,8 @@ export function ResearchLayout({ children }: { children: React.ReactNode }) {
   }
 
   function lockReasonFor(path: string): string | null {
-    if (path === "/" || path === "/quality" || path === "/assistant") return null;
+    // 2026-12-11: /assistant/log is part of the assistant surface, not a gated analysis step.
+    if (path === "/" || path === "/quality" || path === "/assistant" || path === "/assistant/log") return null;
     const state = moduleStateFor(path);
     if (state === null) return language === "zh" ? "尚未加载研究数据。" : "No research data loaded yet.";
     if (state === "locked") {
@@ -130,6 +131,12 @@ export function ResearchLayout({ children }: { children: React.ReactNode }) {
           <NavLink to="/assistant" aria-label={language === "zh" ? "研究助手" : "Research assistant"} className={({ isActive }) => `research-nav__item research-nav__assistant${isActive ? " research-nav__item--active" : ""}`}>
             <span className="research-nav__index" aria-hidden="true">↗</span>
             <span className="research-nav__label">{language === "zh" ? "研究助手" : "Research assistant"}</span>
+          </NavLink>
+          {/* 2026-12-11: the defence question "what did it actually do" needs a
+              page of its own — the log is not a sub-section of the dialogue. */}
+          <NavLink to="/assistant/log" aria-label={language === "zh" ? "动作记录" : "Action log"} className={({ isActive }) => `research-nav__item research-nav__item--log${isActive ? " research-nav__item--active" : ""}`}>
+            <span className="research-nav__index" aria-hidden="true">≡</span>
+            <span className="research-nav__label">{language === "zh" ? "动作记录" : "Action log"}</span>
           </NavLink>
         </div>
         <p className="evidence-rule">{copy.evidenceRule}</p>

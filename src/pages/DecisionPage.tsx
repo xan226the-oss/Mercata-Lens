@@ -49,7 +49,7 @@ function evidenceDetail(evidenceId: string, dataset: NonNullable<ReturnType<type
 }
 
 export function DecisionPage(): ReactElement {
-  const { status, dataset, sourceKind, qualityReport, corrections, aspectOverrides, economicScenarios, opportunityWeights, decisionConditions, replaceDecisionConditions } = useResearch();
+  const { status, dataset, sourceKind, qualityReport, corrections, aspectOverrides, economicScenarios, opportunityWeights, decisionConditions, replaceDecisionConditions, markComputed } = useResearch();
   const [triggeredStopConditions, setTriggeredStopConditions] = useState<string[]>([]);
   const [selectedEvidenceId, setSelectedEvidenceId] = useState<string | null>(null);
   /** 2026-11-18 usability P1: post-download confirmation so users need not hunt the download list. */
@@ -84,6 +84,13 @@ export function DecisionPage(): ReactElement {
       triggeredStopConditions,
     });
   }, [assumptions, economics, oppositionEvidenceIds, qualityReport, ranking, savedConditions, supportEvidenceIds, triggeredStopConditions]);
+
+  // The report is the last step of the graph: announcing it also makes the validation
+  // conditions a legitimate trigger for a recompute (2026-12-11).
+  const hasResult = report !== null;
+  useEffect(() => {
+    if (hasResult) markComputed(["decision"]);
+  }, [hasResult, markComputed]);
 
   if (!dataset || !sourceKind || status !== "ready" || !qualityReport || !report) {
     return <section className="page decision-page" data-testid="decision-no-data"><EvidenceContextBar chips={[{ id: "basis", label: "Evidence basis: negative aspects from current topic/sentiment annotations", caution: true }]} method={["Untagged content is not problem-free. Legacy phrase-rule corrections are separate."]} /><PageHeader eyebrow="Decision and validation" title="Decision & validation plan" description="The report requires an active validated dataset and upstream evidence modules." /><p>No active research data is available. Complete the evidence-gated steps before opening the report.</p></section>;

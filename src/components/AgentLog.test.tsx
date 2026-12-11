@@ -49,7 +49,7 @@ function setup(extra?: React.ReactNode) {
 
 /** Two buttons that hit the real context: one rejected, one accepted. */
 function Mutators() {
-  const { applyAspectOverride, applyReviewCorrection } = useResearch();
+  const { applyAspectOverride, applyReviewCorrection, replaceOpportunityWeights, opportunityWeights, markComputed } = useResearch();
   // The log lives inside the provider but never triggers a state update on its own;
   // these actions do, so the panel re-reads the ledger on the next render.
   return (
@@ -78,12 +78,23 @@ function Mutators() {
       <button onClick={() => applyReviewCorrection("r999", { add: ["noise"], remove: [], reason: "x" })}>
         unknown-review
       </button>
+      {/* Pretend the page produced its results, without rendering it. */}
+      <button onClick={() => markComputed(["opportunities"])}>mark-opportunities</button>
+      {/* Nudge one weight and rebalance another so the sum stays at 100; the watcher
+          must notice the difference and plan a recompute. */}
+      <button
+        onClick={() =>
+          replaceOpportunityWeights({ ...opportunityWeights, demand: 35, supply_gap: 20 })
+        }
+      >
+        change-weights
+      </button>
+      <button onClick={() => markComputed(["decision"])}>mark-decision</button>
     </>
   );
 }
 
 afterEach(() => vi.unstubAllGlobals());
-
 it("shows no invented rows when the session has not loaded data yet", async () => {
   setup();
   // The demo loader runs on mount, so a row appears only after it finishes. Before
@@ -163,3 +174,82 @@ it("records one model request and marks it as accepted after verification", asyn
   // Two mounted instances of the same table (workspace log row + page panel) each
   // render the row; the count must grow by one per instance, never invent rows.
   });
+
+// ---- automatic recompute (2026-12-11) ------------------------------------
+// The whole claim is "a change makes the system rerun results that already existed and
+// nothing else". Each test below pins one half of that sentence.
+
+it("reports no results until a research page has produced one", async () => {
+  setup();
+  await waitFor(() => expect(screen.getAllByTestId(/agent-log-row-/)).toHaveLength(2));
+  // The demo loaded, but no page ran an analysis, so nothing is "computed".
+  expect(screen.getByTestId("agent-log-computed")).toHaveTextContent("无（打开某个研究页后才算产生）");
+  expect(screen.queryByTestId("agent-log-event")).toBeNull();
+});
+
+it("recomputes only the steps whose result already existed", async () => {
+  const user = userEvent.setup();
+  setup(<Mutators />);
+  await waitFor(() => expect(screen.getAllByTestId(/agent-log-row-/)).toHaveLength(2));
+  await user.click(screen.getByRole("button", { name: "mark-opportunities" }));
+  await waitFor(() =>
+    expect(screen.getByTestId("agent-log-computed").textContent).toMatch(/机会排序与贡献/),
+  );
+  await user.click(screen.getByRole("button", { name: "change-weights" }));
+  // One new ledger row: the opportunity ranking, and nothing else.
+  await waitFor(() => expect(screen.getAllByTestId(/agent-log-row-/)).toHaveLength(3));
+  const row = screen.getByTestId("agent-log-row-3");
+  expect(row).toHaveTextContent("自动重算");
+  expect(row).toHaveTextContent("机会排序与贡献");
+  // The reason must name the change and the step, so it can be traced to the graph.
+  expect(row).toHaveTextContent("机会权重被调整");
+  const event = screen.getByTestId("agent-log-event");
+  expect(event).toHaveTextContent("机会权重被调整");
+  // Decision never ran, so it is reported as untouched, never as recomputed.
+  expect(event).toHaveTextContent("未重算（从未产生过结果）：结论与验证计划");
+});
+
+it("announces a change with nothing to rerun without inventing a row", async () => {
+  const user = userEvent.setup();
+  setup(<Mutators />);
+  await waitFor(() => expect(screen.getAllByTestId(/agent-log-row-/)).toHaveLength(2));
+  // No page produced a result, so the weight change has nothing to recompute.
+  await user.click(screen.getByRole("button", { name: "change-weights" }));
+  const event = await screen.findByTestId("agent-log-event");
+  expect(event).toHaveTextContent("本次没有已存在的下游结果需要重算。");
+  expect(screen.getAllByTestId(/agent-log-row-/)).toHaveLength(2);
+});
+
+it("does not rerun anything while automatic recompute is switched off", async () => {
+  const user = userEvent.setup();
+  setup(<Mutators />);
+  await waitFor(() => expect(screen.getAllByTestId(/agent-log-row-/)).toHaveLength(2));
+  await user.click(screen.getByRole("button", { name: "mark-opportunities" }));
+  await waitFor(() =>
+    expect(screen.getByTestId("agent-log-computed").textContent).toMatch(/机会排序与贡献/),
+  );
+  await user.click(screen.getByRole("checkbox"));
+  await waitFor(() =>
+    expect(screen.getByTestId("agent-log-auto").textContent).toMatch(/自动重算已关闭/),
+  );
+  await user.click(screen.getByRole("button", { name: "change-weights" }));
+  const event = await screen.findByTestId("agent-log-event");
+  // Staleness is still reported; the recompute itself is not performed or logged.
+  expect(event).toHaveTextContent("机会权重被调整");
+  expect(screen.getAllByTestId(/agent-log-row-/)).toHaveLength(2);
+});
+
+it("treats the last step as computable only when its own result exists", async () => {
+  const user = userEvent.setup();
+  setup(<Mutators />);
+  await waitFor(() => expect(screen.getAllByTestId(/agent-log-row-/)).toHaveLength(2));
+  await user.click(screen.getByRole("button", { name: "mark-decision" }));
+  await waitFor(() =>
+    expect(screen.getByTestId("agent-log-computed").textContent).toMatch(/结论与验证计划/),
+  );
+  await user.click(screen.getByRole("button", { name: "change-weights" }));
+  await waitFor(() => expect(screen.getAllByTestId(/agent-log-row-/)).toHaveLength(3));
+  // With only the decision present, the weight change must rerun the decision alone.
+  expect(screen.getByTestId("agent-log-row-3")).toHaveTextContent("结论与验证计划");
+  expect(screen.getAllByTestId(/agent-log-row-/)).toHaveLength(3);
+});

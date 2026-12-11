@@ -47,6 +47,16 @@ import {
 import { PAIN_POINT_RULESET_VERSION } from "../domain/painPointRules";
 import { summarizePainPoints } from "../domain/painPoints";
 import { createLedger, type Ledger, type LedgerDraft } from "../domain/ledger";
+import {
+  CHANGE_LABELS,
+  RECOMPUTE_DEFAULT_ENABLED,
+  STEP_LABELS,
+  affectedSteps,
+  datasetFingerprint,
+  planRecompute,
+  type ChangeKind,
+  type DerivedStep,
+} from "../domain/recompute";
 
 export type ResearchStatus = "idle" | "loading" | "ready" | "error";
 
@@ -101,6 +111,26 @@ export interface ResearchContextValue {
   ledger: Ledger;
   /** Increments on every recorded action; read-only panels use it to re-read entries. */
   ledgerVersion: number;
+  /** Automatic recompute (2026-12-11): the agent, not the user, decides what is stale. */
+  autoRecompute: boolean;
+  setAutoRecompute: (enabled: boolean) => void;
+  /** Steps whose result has existed at least once in this session. */
+  computedSteps: readonly DerivedStep[];
+  /** Notification when a change invalidated results; null when nothing happened. */
+  lastRecompute: RecomputeEvent | null;
+  /** Called by a page once it has actually rendered its derived result. */
+  markComputed: (steps: readonly DerivedStep[]) => void;
+}
+
+/** One automatic-recompute event: which change, what was redone, what was skipped. */
+export interface RecomputeEvent {
+  id: number;
+  change: ChangeKind;
+  /** Steps that were recomputed because their result already existed. */
+  recomputed: { step: DerivedStep; reasonZh: string; reasonEn: string }[];
+  /** Steps the change would affect, but which never ran in this session. */
+  untouched: DerivedStep[];
+  at: string;
 }
 
 const EMPTY_IMPORT_STATE: ImportOutcomeState = {
@@ -135,6 +165,78 @@ export function ResearchProvider({ children }: { children: ReactNode }) {
     setLedgerVersion((current) => current + 1);
     return entry;
   }, [ledger]);
+
+  // ---- automatic recompute (2026-12-11) ---------------------------------
+  // The agent watches for input changes and decides what is stale; the user does not
+  // press anything. `computedSteps` only holds steps whose result has actually existed,
+  // so a change can never "recompute" something the session never produced.
+  const [autoRecompute, setAutoRecompute] = useState(RECOMPUTE_DEFAULT_ENABLED);
+  const [computedSteps, setComputedSteps] = useState<readonly DerivedStep[]>([]);
+  const [lastRecompute, setLastRecompute] = useState<RecomputeEvent | null>(null);
+  const fingerprint = useRef<string>("none");
+  const phrasesRef = useRef<string>("{}");
+  const aspectsRef = useRef<string>("{}");
+  const economicsRef = useRef<string>("[]");
+  const weightsRef = useRef<string>("{}");
+  const conditionsRef = useRef<string>("{}");
+  const eventSeq = useRef(0);
+
+  const markComputed = useCallback((steps: readonly DerivedStep[]) => {
+    setComputedSteps((current) => {
+      const missing = steps.filter((step) => !current.includes(step));
+      // Only touch state when the set actually grows; pages call this on every render.
+      return missing.length === 0 ? current : [...current, ...missing];
+    });
+  }, []);
+
+  /**
+   * Runs the plan for one detected change: logs one ledger row per recomputed step and
+   * publishes the event. Returns the plan so callers can stay declarative.
+   */
+  const runRecompute = useCallback(
+    (change: ChangeKind, computed: readonly DerivedStep[]) => {
+      const plan = planRecompute(change, computed);
+      // Steps the change would touch but which never ran in this session. Reported so the
+      // panel can say "nothing was recomputed because nothing had been computed yet".
+      const untouched = affectedSteps(change).filter((step) => !computed.includes(step));
+      if (plan.length === 0) {
+        // Auto mode does not fabricate rows for results that never existed. The event is
+        // still published so the UI can state why nothing happened.
+        eventSeq.current += 1;
+        setLastRecompute({ id: eventSeq.current, change, recomputed: [], untouched, at: new Date().toISOString() });
+        return;
+      }
+      // Auto mode off: nothing is rerun and no ledger rows are written — the event only
+      // reports that results went stale, which is what a manual workflow looks like.
+      if (autoRecompute) {
+        for (const item of plan) {
+          record({
+            stage: item.step === "quality" ? "S2" : item.step === "category" ? "S3" : item.step === "decision" ? "S6" : "S4",
+            tool: "auto_recompute",
+            outcome: "accepted",
+            actionZh: `自动重算：${STEP_LABELS[item.step].zh}`,
+            actionEn: `Automatic recompute: ${STEP_LABELS[item.step].en}`,
+            targetZh: CHANGE_LABELS[change].zh,
+            targetEn: CHANGE_LABELS[change].en,
+            outputZh: item.reasonZh,
+            outputEn: item.reasonEn,
+            reasonZh: null,
+            reasonEn: null,
+            durationMs: 0,
+          });
+        }
+      }
+      eventSeq.current += 1;
+      setLastRecompute({
+        id: eventSeq.current,
+        change,
+        recomputed: autoRecompute ? plan : [],
+        untouched,
+        at: new Date().toISOString(),
+      });
+    },
+    [autoRecompute, record],
+  );
   const [dataset, setDataset] = useState<ResearchDataset | null>(null);
   const [qualityReport, setQualityReport] = useState<QualityReport | null>(null);
   const [issues, setIssues] = useState<ParseIssue[]>([]);
@@ -401,8 +503,76 @@ export function ResearchProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (autoLoaded.current) return;
     autoLoaded.current = true;
+    // Baseline the fingerprints first: the initial load is not a "change".
+    fingerprint.current = datasetFingerprint(null);
     loadDemo();
   }, [loadDemo]);
+
+  /**
+   * Change watchers. Each ref holds the last observed value; when it differs, the
+   * corresponding change kind is announced. Two-phase on purpose: the state that the
+   * watcher reads is updated by the same render, so we compare against refs, not props.
+   */
+  useEffect(() => {
+    const next = datasetFingerprint(dataset);
+    if (next === fingerprint.current) return;
+    const wasLoaded = fingerprint.current !== "none";
+    fingerprint.current = next;
+    // The very first successful load is not a recompute: nothing existed before.
+    if (!wasLoaded) return;
+    runRecompute("dataset", computedSteps);
+  }, [dataset, computedSteps, runRecompute]);
+
+  useEffect(() => {
+    const next = JSON.stringify(Object.keys(corrections).sort());
+    if (next === phrasesRef.current) return;
+    phrasesRef.current = next;
+    if (next === "[]") return;
+    runRecompute("phrases", computedSteps);
+  }, [corrections, computedSteps, runRecompute]);
+
+  useEffect(() => {
+    const next = JSON.stringify(Object.keys(aspectOverrides).sort());
+    if (next === aspectsRef.current) return;
+    const wasEmpty = aspectsRef.current === "{}";
+    aspectsRef.current = next;
+    // Seeding overrides at load time is a baseline; a real correction follows (2026-12-11).
+    if (wasEmpty) return;
+    runRecompute("aspects", computedSteps);
+  }, [aspectOverrides, computedSteps, runRecompute]);
+
+  useEffect(() => {
+    const next = JSON.stringify(economicScenarios.map((scenario) => [scenario.id, scenario.inputs]));
+    if (next === economicsRef.current) return;
+    const wasEmpty = economicsRef.current === "[]";
+    economicsRef.current = next;
+    // Same baseline rule as the weights watcher: the seeded scenarios are not an edit.
+    if (wasEmpty) return;
+    runRecompute("economics", computedSteps);
+  }, [economicScenarios, computedSteps, runRecompute]);
+
+  useEffect(() => {
+    const next = JSON.stringify(opportunityWeights);
+    if (next === weightsRef.current) return;
+    const wasEmpty = weightsRef.current === "{}";
+    weightsRef.current = next;
+    // `weightsRef` starts empty, so the provider's first commit (defaults) is a baseline,
+    // not a change. Anything after that is a real edit (2026-12-11).
+    if (wasEmpty) return;
+    runRecompute("weights", computedSteps);
+  }, [opportunityWeights, computedSteps, runRecompute]);
+
+  useEffect(() => {
+    const next = JSON.stringify([
+      decisionConditions.continueConditions,
+      decisionConditions.pauseConditions,
+      decisionConditions.stopConditions,
+    ]);
+    if (next === conditionsRef.current) return;
+    conditionsRef.current = next;
+    if (next === '[[],[],[]]') return;
+    runRecompute("conditions", computedSteps);
+  }, [decisionConditions, computedSteps, runRecompute]);
 
   const sourceKind = dataset?.sourceKind ?? null;
 
@@ -436,8 +606,13 @@ export function ResearchProvider({ children }: { children: ReactNode }) {
       replaceDecisionConditions,
       ledger,
       ledgerVersion,
+      autoRecompute,
+      setAutoRecompute,
+      computedSteps,
+      lastRecompute,
+      markComputed,
     }),
-    [ledger, ledgerVersion, aspectOverrides, applyAspectOverride, clearAspectOverride, status, dataset, sourceKind, qualityReport, issues, error, importState, loadDemo, importCsv, corrections, applyReviewCorrection, clearReviewCorrection, economicScenarios, economicScenariosResetKey, replaceEconomicScenario, opportunityWeights, opportunityWeightsResetKey, replaceOpportunityWeights, resetOpportunityWeights, decisionConditions, replaceDecisionConditions],
+    [ledger, ledgerVersion, autoRecompute, computedSteps, lastRecompute, markComputed, aspectOverrides, applyAspectOverride, clearAspectOverride, status, dataset, sourceKind, qualityReport, issues, error, importState, loadDemo, importCsv, corrections, applyReviewCorrection, clearReviewCorrection, economicScenarios, economicScenariosResetKey, replaceEconomicScenario, opportunityWeights, opportunityWeightsResetKey, replaceOpportunityWeights, resetOpportunityWeights, decisionConditions, replaceDecisionConditions],
   );
 
   return <ResearchContext.Provider value={value}>{children}</ResearchContext.Provider>;

@@ -17,7 +17,7 @@ import { useResearch } from "../research/ResearchContext";
 
 
 function LegacyPainPointsPage() {
-  const { dataset, sourceKind, corrections, applyReviewCorrection, clearReviewCorrection } = useResearch();
+  const { dataset, sourceKind, corrections, applyReviewCorrection, clearReviewCorrection, markComputed } = useResearch();
   const [statusFilter, setStatusFilter] = useState<ReviewQueueStatus>("rule_matched");
   const [labelFilter, setLabelFilter] = useState<PainPointId | null>(null);
   const [selectedReviewId, setSelectedReviewId] = useState<string | null>(null);
@@ -26,6 +26,12 @@ function LegacyPainPointsPage() {
   const [statusEvent, setStatusEvent] = useState({ message: "", sequence: 0 });
 
   const summaries = useMemo(() => dataset ? summarizePainPoints(dataset, corrections) : [], [dataset, corrections]);
+  // Read by the automatic-recompute graph as "pain_points"; the summary list is the
+  // result whose existence we announce.
+  const hasResult = dataset !== null && summaries.length > 0;
+  useEffect(() => {
+    if (hasResult) markComputed(["pain_points"]);
+  }, [hasResult, markComputed]);
   const rows = useMemo<ReviewQueueRow[]>(() => {
     if (!dataset) return [];
     const titles = new Map(dataset.products.map((product) => [product.productId, product.title]));

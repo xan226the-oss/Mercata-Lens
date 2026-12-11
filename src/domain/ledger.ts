@@ -30,7 +30,12 @@ export type LedgerTool =
   /** 引用校验（来源与范围核对），确定性 */
   | "citation_check"
   /** 范围转述（不生成市场结论），确定性 */
-  | "scope_notice";
+  | "scope_notice"
+  /**
+   * 自动重算（上游输入变化 → 系统自行判定过期的下游结果并重跑）。
+   * 2026-12-11：唯一一类由**数据变化**而非用户点击触发的调用。
+   */
+  | "auto_recompute";
 
 /** 判定结果。gate_* 只用于记录「拦截」事实，不代表质量结论。 */
 export type LedgerOutcome =
@@ -130,6 +135,13 @@ export const TOOL_LABELS: Record<
     en: "Scope notice",
     kindZh: "确定性",
     kindEn: "Deterministic",
+    model: false,
+  },
+  auto_recompute: {
+    zh: "自动重算",
+    en: "Automatic recompute",
+    kindZh: "确定性（由输入变化触发）",
+    kindEn: "Deterministic (triggered by input change)",
     model: false,
   },
 };

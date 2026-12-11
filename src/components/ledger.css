@@ -190,6 +190,82 @@
   color: var(--color-muted, #687586);
 }
 
+/* 自动重算状态区（2026-12-11）：一句话说清「开启/关闭」「已产生什么结果」
+   「刚才为什么重算」。刻意用 sunken 卡片而不是又一张表——它陈述的是状态
+   与判定依据，不是一次调用。 */
+.agent-log__auto {
+  margin: 18px 0 0;
+  padding: 16px;
+  background: var(--color-surface-sunken, #eef2f5);
+  border: 1px solid var(--color-border-hairline, #e7edf2);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.agent-log__switch {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+
+/* The checkbox must not shrink when the sentence wraps on a phone. */
+.agent-log__switch input {
+  flex: 0 0 auto;
+  margin: 3px 0 0;
+  accent-color: var(--color-accent, #2f6f8f);
+}
+
+.agent-log__switch strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 13px;
+  color: var(--color-ink, #24313e);
+}
+
+.agent-log__switch span {
+  display: block;
+  line-height: 1.55;
+  color: var(--color-muted, #687586);
+}
+
+/* Standalone lines inside a wrapping <span>: keep them as their own rows. */
+.agent-log__switch strong,
+.agent-log__switch-note {
+  display: block;
+}
+
+.agent-log__computed {
+  margin: 12px 0 0;
+  color: var(--color-ink, #24313e);
+}
+
+.agent-log__event {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: var(--color-surface, #fff);
+  border: 1px solid var(--color-border-hairline, #e7edf2);
+  border-left: 3px solid var(--color-accent, #2f6f8f);
+  border-radius: 6px;
+  line-height: 1.55;
+}
+
+.agent-log__event > strong {
+  color: var(--color-ink, #24313e);
+}
+
+.agent-log__event ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--color-ink, #24313e);
+}
+
+.agent-log__untouched {
+  color: var(--color-muted, #687586);
+}
+
 @media (max-width: 640px) {
   .agent-log {
     padding: 16px;

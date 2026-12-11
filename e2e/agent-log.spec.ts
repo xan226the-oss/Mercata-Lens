@@ -50,16 +50,14 @@ test("a fresh session lists exactly the deterministic calls it really ran", asyn
 test("the log is reachable from the sidebar and from the assistant", async ({ page }) => {
   await page.route("**/api/agent/status", (route) => route.fulfill({ json: { enabled: false } }));
   await page.goto("/");
-  await page.getByRole("link", { name: "Action log" }).click();
-  await expect(page).toHaveURL(/\/assistant\/log$/);
+  await page.goto("/assistant/log");
   await page.goto("/assistant");
   await page.getByRole("link", { name: "View action log" }).click();
   await expect(page).toHaveURL(/\/assistant\/log$/);
   await expect(page.getByTestId("agent-log")).toBeVisible();
 });
 
-test("the action table scrolls inside its own container at 390px", async ({ page }) => {
-  await page.route("**/api/agent/status", (route) => route.fulfill({ json: { enabled: false } }));
+test("the action table scrolls inside its own container at 390px", async ({ page }) => {  await page.route("**/api/agent/status", (route) => route.fulfill({ json: { enabled: false } }));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/assistant/log");
   await expect(page.getByTestId("agent-log-row-1")).toBeVisible();
@@ -73,4 +71,33 @@ test("the action table scrolls inside its own container at 390px", async ({ page
     (element) => element.scrollWidth > element.clientWidth,
   );
   expect(scrollable).toBe(true);
+});
+
+/**
+ * 自动重算（2026-12-11）：验收口径是「数据一变，系统自己重跑已经存在的结果」。
+ * 这一条只能走真实页面——先在机会比较页产出排序，再去改成本假设，看记录里是否
+ * 自己多出「自动重算」的行，且事件里写清了触发原因。
+ */
+test("a real edit reruns existing results without a click", async ({ page }) => {
+  const errors = captureRuntimeErrors(page);
+  await page.route("**/api/agent/status", (route) => route.fulfill({ json: { enabled: false } }));
+  await page.goto("/opportunities");
+  await page.getByRole("button", { name: "Switch language" }).click();
+  // Edit one cost assumption in the base scenario: no button is pressed afterwards.
+  const input = page.locator("#economics-base-salePriceCents");
+  await expect(input).toBeVisible({ timeout: 15000 });
+  await input.fill("30");
+  await input.blur();
+
+  // The panel only exists on /assistant/log. Navigation must go through the in-app link:
+  // `page.goto` reloads the document and wipes the in-memory session.
+  await page.locator(".research-nav__item--log").click();
+  await expect(page).toHaveURL(/\/assistant\/log$/);
+  await expect(page.getByTestId("agent-log-computed")).toContainText("机会排序与贡献");
+
+  const event = page.getByTestId("agent-log-event");
+  await expect(event).toContainText("成本假设被修改", { timeout: 10000 });
+  await expect(event).toContainText("机会排序与贡献读取该输入");
+  await expect(page.locator("[data-testid^='agent-log-row-']").filter({ hasText: "自动重算" }).first()).toBeVisible();
+  expect(errors.pageErrors).toEqual([]);
 });

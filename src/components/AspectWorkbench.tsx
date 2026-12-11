@@ -12,7 +12,7 @@ import {TopicHeatmap} from './TopicHeatmap';
 import './aspects.css';
 
 export function AspectWorkbench(){
- const {dataset,aspectOverrides,applyAspectOverride,clearAspectOverride}=useResearch();
+ const {dataset,aspectOverrides,applyAspectOverride,clearAspectOverride,markComputed}=useResearch();
  const {language}=useLanguage();const zh=language==='zh';const t=(cn:string,en:string)=>zh?cn:en;
  const [id,setId]=useState('');const [topic,setTopic]=useState('');const [sentiment,setSentiment]=useState('');
  const [dirty,setDirty]=useState(false);const [enabled,setEnabled]=useState(false);const [pending,setPending]=useState(false);const [error,setError]=useState('');
@@ -20,6 +20,10 @@ export function AspectWorkbench(){
  const request=useRef<AbortController|null>(null);
  useEffect(()=>{let mounted=true;fetch('/api/agent/status',{signal:AbortSignal.timeout(5000)}).then(r=>r.ok?r.json():null).then(v=>{if(mounted)setEnabled(v?.enabled===true);}).catch(()=>{});return()=>{mounted=false;};},[]);
  useEffect(()=>{request.current?.abort();request.current=null;setPending(false);setError('');setDirty(false);return()=>request.current?.abort();},[revision]);
+ // Aspect statistics exist as soon as labels can be read for the active dataset; a change to
+ // annotations can therefore legitimately "recompute" them (2026-12-11).
+ const hasAspectResult=dataset!==null;
+ useEffect(()=>{if(hasAspectResult)markComputed(['pain_points']);},[hasAspectResult,markComputed]);
  if(!dataset)return <p>{t('等待评论数据。','Waiting for review data.')}</p>;
  const summary=summarizeAspects(dataset,aspectOverrides);
  // 2026-11-23 week13: surface the dominant pain point instead of a flat 19-row number grid.

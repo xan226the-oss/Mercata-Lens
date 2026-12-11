@@ -131,6 +131,7 @@ export function OpportunitiesPage() {
     opportunityWeightsResetKey,
     replaceOpportunityWeights,
     resetOpportunityWeights,
+    markComputed,
   } = useResearch();
   const [invalidDraftScenarioIds, setInvalidDraftScenarioIds] = useState<Set<string>>(() => new Set());
   const [weightsValid, setWeightsValid] = useState(true);
@@ -153,6 +154,13 @@ export function OpportunitiesPage() {
     () => weightsValid && hypotheses.length === 3 ? rankOpportunities(hypotheses, opportunityWeights) : { status: "incomplete", winnerId: null, scores: [], issues: [] } as RankingResult,
     [hypotheses, opportunityWeights, weightsValid],
   );
+
+  // Only a completed ranking counts as an opportunity result; the incomplete placeholder
+  // above is not something a change should ever "recompute" (2026-12-11).
+  const hasResult = status === "ready" && ranking.status !== "incomplete";
+  useEffect(() => {
+    if (hasResult) markComputed(["opportunities"]);
+  }, [hasResult, markComputed]);
 
   const markDraftValidity = (scenarioId: string, hasInvalidDraft: boolean) => {
     setInvalidDraftScenarioIds((current) => {

@@ -16,6 +16,7 @@
  */
 
 import { useLayoutEffect, useState } from "react";
+import { CHANGE_LABELS, STEP_LABELS } from "../domain/recompute";
 import {
   OUTCOME_LABELS,
   TOOL_LABELS,
@@ -31,7 +32,7 @@ import "./ledger.css";
 const POSITIVE: ReadonlySet<LedgerOutcome> = new Set<LedgerOutcome>(["accepted", "corrected"]);
 
 export function AgentLog() {
-  const { ledger, ledgerVersion } = useResearch();
+  const { ledger, ledgerVersion, autoRecompute, setAutoRecompute, lastRecompute, computedSteps } = useResearch();
   const { language } = useLanguage();
   const zh = language === "zh";
   const t = (cn: string, en: string) => (zh ? cn : en);
@@ -70,6 +71,67 @@ export function AgentLog() {
             "Each row is a program call that actually happened; inputs, outputs and timing can be checked. Model explanations are candidates, tool results are recomputable, and neither is a market fact. The system never advances the research stage on its own.",
           )}
         </p>
+      </div>
+
+      <div className="agent-log__auto" data-testid="agent-log-auto">
+        <label className="agent-log__switch">
+          <input
+            type="checkbox"
+            checked={autoRecompute}
+            onChange={(event) => setAutoRecompute(event.target.checked)}
+          />
+          <span>
+            <strong>
+              {autoRecompute ? t("自动重算已开启", "Automatic recompute is on") : t("自动重算已关闭", "Automatic recompute is off")}
+            </strong>
+            <span className="agent-log__switch-note">
+              {autoRecompute
+              ? t(
+                  "数据或标签一变，系统自己判定哪些结果过期并重算，不需要点击。不自动跳转页面。",
+                  "When data or labels change, the system decides what went stale and recomputes it — no click needed. It never changes the page for you.",
+                )
+              : t(
+                  "已关闭：数据或标签变化时只提示结果过期，不重算、不记录。",
+                  "Off: changes only report that results went stale — nothing is rerun or logged.",
+                )}
+            </span>
+          </span>
+        </label>
+        <p className="agent-log__computed" data-testid="agent-log-computed">
+          {t("本会话已产生结果：", "Results produced so far: ")}
+          {computedSteps.length === 0
+            ? t("无（打开某个研究页后才算产生）", "none (open a research page first)")
+            : computedSteps.map((step) => t(STEP_LABELS[step].zh, STEP_LABELS[step].en)).join(" · ")}
+        </p>
+        {lastRecompute && (
+          <div className="agent-log__event" role="status" data-testid="agent-log-event">
+            <strong>{t("最近一次自动重算", "Last automatic recompute")}</strong>
+            <span>
+              {t("触发：", "Triggered by: ")}
+              {t(CHANGE_LABELS[lastRecompute.change].zh, CHANGE_LABELS[lastRecompute.change].en)}
+            </span>
+            {lastRecompute.recomputed.length > 0 ? (
+              <ul>
+                {lastRecompute.recomputed.map((item) => (
+                  <li key={item.step}>{t(item.reasonZh, item.reasonEn)}</li>
+                ))}
+              </ul>
+            ) : (
+              <span>
+                {t(
+                  "本次没有已存在的下游结果需要重算。",
+                  "Nothing downstream existed yet, so nothing was recomputed.",
+                )}
+              </span>
+            )}
+            {lastRecompute.untouched.length > 0 && (
+              <span className="agent-log__untouched">
+                {t("未重算（从未产生过结果）：", "Not recomputed (never produced): ")}
+                {lastRecompute.untouched.map((step) => t(STEP_LABELS[step].zh, STEP_LABELS[step].en)).join(" · ")}
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
       <dl className="agent-log__stats" data-testid="agent-log-stats">

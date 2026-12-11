@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { analyzeCategory } from "../domain/category";
 import { useResearch } from "../research/ResearchContext";
 import { DataSourceBadge } from "../components/DataSourceBadge";
@@ -21,8 +21,15 @@ function price(value: number | null): string {
 }
 
 export function CategoryPage() {
-  const { dataset, sourceKind } = useResearch();
+  const { dataset, sourceKind, markComputed } = useResearch();
   const analysis = useMemo(() => (dataset ? analyzeCategory(dataset) : null), [dataset]);
+
+  // Tell the session that this result now exists, so a later input change knows what is
+  // stale. Only announces real output — the early return below never marks anything.
+  const hasResult = Boolean(dataset && analysis && sourceKind);
+  useEffect(() => {
+    if (hasResult) markComputed(["category"]);
+  }, [hasResult, markComputed]);
 
   if (!dataset || !analysis || !sourceKind) {
     return <section className="page category-page"><h1>Category overview</h1><p>No active category evidence is available.</p></section>;

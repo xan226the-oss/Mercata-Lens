@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useResearch } from "../research/ResearchContext";
 import { StatusBanner } from "../components/StatusBanner";
 import { EvidenceStatus, type EvidenceGate } from "../components/EvidenceStatus";
@@ -40,9 +41,16 @@ function evidenceGates(qualityReport: NonNullable<ReturnType<typeof useResearch>
 }
 
 export function QualityPage() {
-  const { dataset, qualityReport, sourceKind, importState } = useResearch();
+  const { dataset, qualityReport, sourceKind, importState, markComputed } = useResearch();
   const source = sourceLabel(sourceKind);
   const gates = qualityReport ? evidenceGates(qualityReport) : [];
+
+  // The quality gate ran as soon as a validated dataset existed; announce it so changes
+  // can be planned against it.
+  const hasResult = Boolean(dataset && qualityReport);
+  useEffect(() => {
+    if (hasResult) markComputed(["quality"]);
+  }, [hasResult, markComputed]);
 
   return (
     <div className="page quality-page">

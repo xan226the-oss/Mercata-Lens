@@ -35,7 +35,9 @@ All six routes are wired in the Light Slate shell. The research home page presen
 
 A deterministic stage indicator (`src/domain/researchStage.ts` + `src/components/StateIndicator.tsx`) derives the S1–S6 task stages from current session state and shows the current stage, the single blocking reason and the page that resolves it. It never navigates on its own and never calls a model, so **autonomous six-state orchestration remains unimplemented** — the next step is a suggestion the user chooses to take.
 
-`/assistant/log` (action ledger, 2026-12-11) records the deterministic tool calls a session actually ran — structural gate, phrase ruleset, aspect tagging candidate, citation check, scope notice — with input, output, verdict, reason and elapsed time. Rejected corrections and stale model answers are logged too, not dropped. The log is session memory only, is never pre-seeded, and counts model requests separately from deterministic calls; it records calls, not the quality of explanations. See `docs/graduation/2026-12-11-动作记录实现记录.md`.
+`/assistant/log` (action ledger, 2026-12-11) records the deterministic tool calls a session actually ran — structural gate, phrase ruleset, aspect tagging candidate, citation check, scope notice — with input, output, verdict, reason and elapsed time. Rejected corrections and stale model answers are logged too, not dropped. The log is session memory only, is never pre-seeded, and counts model requests separately from deterministic calls; it records calls, not the quality of explanations.
+
+**Automatic recompute (2026-12-11)** is the one behaviour that can honestly be called autonomous. `src/domain/recompute.ts` holds the entire orchestration knowledge — a five-step dependency graph (quality → category → pain points → opportunities → decision) and six change kinds (dataset, rule labels, aspect annotations, cost assumptions, weights, validation conditions). When an upstream input changes, `planRecompute` decides which downstream results are stale and reruns them; each rerun becomes an `auto_recompute` row with the reason spelled out. It is deterministic, needs no click, never navigates, never advances the stage, and never "recomputes" a result the session has not produced. The switch on `/assistant/log` turns it off, in which case changes only report staleness. See `docs/graduation/2026-12-11-动作记录实现记录.md`.
 
 ## Visual workflow
 
@@ -63,8 +65,8 @@ Open the printed local URL. The app runs entirely locally.
 ## Verification
 
 ```bash
-pnpm test -- --run        # 358 unit + route contract tests
-pnpm test:e2e             # 13 Playwright specs
+pnpm test -- --run        # 376 unit + route contract tests
+pnpm test:e2e             # 14 Playwright specs
 pnpm test:agent-server    # 19 gateway tests
 pnpm build                # production build (tsc + vite build)
 ```
